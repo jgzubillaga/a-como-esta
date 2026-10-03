@@ -1,12 +1,12 @@
 import { Image } from "@/components/ui/image";
 
 const LOGO_URL =
-  "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/b59fd7337_Gemini_Generated_Image_vdtfdrvdtfdrvdtf.jpg";
+  "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/fd74ab23c_JGZ_LOGO__500_x_500_px_-removebg-preview.ico";
 
 export default function Footer() {
   return (
     <footer className="mt-8 pt-6 border-t border-border flex items-center justify-center gap-2">
-      <div className="h-5 w-5 rounded-md overflow-hidden">
+      <div className="h-5 w-5 rounded-md overflow-hidden dark:bg-white/90">
         <Image
           src={LOGO_URL}
           alt="JGZ"
