@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Download } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 
 export default function InstallButton() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -15,6 +16,7 @@ export default function InstallButton() {
   }, []);
 
   const handleInstall = async () => {
+    base44.analytics.track({ eventName: "install_app_clicked" });
     if (deferredPrompt) {
       deferredPrompt.prompt();
       await deferredPrompt.userChoice;
