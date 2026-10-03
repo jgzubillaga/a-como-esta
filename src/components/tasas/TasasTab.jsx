@@ -1,6 +1,5 @@
 import { RefreshCw } from "lucide-react";
 import { fmtBs, fmtNum, fmtFecha } from "./format";
-import Footer from "./Footer";
 
 function RateCard({ title, symbol, d }) {
   const delta =
@@ -22,10 +21,13 @@ function RateCard({ title, symbol, d }) {
 
       <div className="mb-6">
         <div className="text-[11px] text-muted-foreground uppercase tracking-wider mb-1">
-          Paralelo
+          BCV hoy
+        </div>
+        <div className="text-[11px] text-muted-foreground mb-1">
+          {d ? fmtFecha(d.vigenteFecha) : ""}
         </div>
         <div className="text-4xl sm:text-5xl font-extrabold tabular-nums">
-          {d ? fmtNum(d.paralelo) : "—"}
+          {d ? fmtNum(d.vigente) : "—"}
           <span className="text-lg text-muted-foreground font-medium ml-1">Bs.</span>
         </div>
       </div>
@@ -33,13 +35,10 @@ function RateCard({ title, symbol, d }) {
       <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
         <div>
           <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
-            BCV hoy
-          </div>
-          <div className="text-[11px] text-muted-foreground mb-1">
-            {d ? fmtFecha(d.vigenteFecha) : ""}
+            Paralelo
           </div>
           <div className="text-xl font-bold tabular-nums">
-            {d ? fmtNum(d.vigente) : "—"}
+            {d ? fmtNum(d.paralelo) : "—"}
             <span className="text-xs text-muted-foreground font-medium ml-0.5">Bs.</span>
           </div>
         </div>
@@ -95,7 +94,6 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
         </p>
       )}
 
-      <Footer />
     </div>
   );
 }
