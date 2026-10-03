@@ -5,11 +5,7 @@ import TasasTab from "@/components/tasas/TasasTab";
 import CalculadoraTab from "@/components/tasas/CalculadoraTab";
 import NerenereTab from "@/components/tasas/NerenereTab";
 import { todayLabel } from "@/components/tasas/format";
-import { Image } from "@/components/ui/image";
 import Footer from "@/components/tasas/Footer";
-
-const LOGO_URL =
-  "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/dc6b32cf0_JGZ_LOGO__500_x_500_px_-removebg-preview.ico";
 
 export default function Home() {
   const [data, setData] = useState(null);
@@ -50,19 +46,7 @@ export default function Home() {
     <div className="min-h-screen bg-background text-foreground font-body pb-20">
       <div className="max-w-md mx-auto px-5 py-8">
         <header className="mb-8">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="h-7 w-7 rounded-md overflow-hidden dark:bg-white/90">
-              <Image
-                src={LOGO_URL}
-                alt="JGZ"
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <span className="text-xs font-semibold text-muted-foreground">
-              Juan Gerardo Zubillaga
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight">Tasas VES</h1>
+          <h1 className="text-2xl font-bold tracking-tight">¿A cómo está?</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{todayLabel()}</p>
         </header>
 
