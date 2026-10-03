@@ -26,7 +26,7 @@ function RateCard({ title, symbol, d }) {
         <div className="text-[11px] text-muted-foreground mb-1">
           {d ? fmtFecha(d.vigenteFecha) : ""}
         </div>
-        <div className="text-4xl sm:text-5xl font-extrabold tabular-nums">
+        <div className="text-4xl sm:text-5xl font-extrabold tabular-nums text-figure">
           {d ? fmtNum(d.vigente) : "—"}
           <span className="text-lg text-muted-foreground font-medium ml-1">Bs.</span>
         </div>
@@ -37,7 +37,7 @@ function RateCard({ title, symbol, d }) {
           <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
             Paralelo
           </div>
-          <div className="text-xl font-bold tabular-nums">
+          <div className="text-xl font-bold tabular-nums text-figure">
             {d ? fmtNum(d.paralelo) : "—"}
             <span className="text-xs text-muted-foreground font-medium ml-0.5">Bs.</span>
           </div>
@@ -60,7 +60,7 @@ function RateCard({ title, symbol, d }) {
               </span>
             )}
           </div>
-          <div className="text-xl font-bold tabular-nums">
+          <div className="text-xl font-bold tabular-nums text-figure">
             {d?.proxima != null ? fmtNum(d.proxima) : "—"}
             <span className="text-xs text-muted-foreground font-medium ml-0.5">Bs.</span>
           </div>

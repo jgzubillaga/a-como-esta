@@ -71,31 +71,31 @@ export default function NerenereTab({ data }) {
           <div className="bg-card rounded-2xl p-5 border border-border space-y-2.5">
             <div className="flex justify-between items-baseline">
               <span className="text-sm text-muted-foreground">Tasa $ BCV</span>
-              <span className="font-bold tabular-nums">
+              <span className="font-bold tabular-nums text-figure">
                 {usdRate != null ? fmtNum(usdRate) : "—"} Bs.
               </span>
             </div>
             <div className="flex justify-between items-baseline">
               <span className="text-sm text-muted-foreground">Tasa € BCV</span>
-              <span className="font-bold tabular-nums">
+              <span className="font-bold tabular-nums text-figure">
                 {eurRate != null ? fmtNum(eurRate) : "—"} Bs.
               </span>
             </div>
             <div className="flex justify-between items-baseline border-t border-border pt-2.5">
               <span className="text-sm text-muted-foreground">Suma</span>
-              <span className="font-bold tabular-nums">
+              <span className="font-bold tabular-nums text-figure">
                 {suma != null ? fmtNum(suma) : "—"} Bs.
               </span>
             </div>
             <div className="flex justify-between items-baseline">
               <span className="text-sm text-muted-foreground">Promedio</span>
-              <span className="font-bold tabular-nums">
+              <span className="font-bold tabular-nums text-figure">
                 {promedio != null ? fmtNumUpTo(promedio, 4) : "—"}
               </span>
             </div>
             <div className="flex justify-between items-baseline">
               <span className="text-sm text-muted-foreground">Monto</span>
-              <span className="font-bold tabular-nums">{fmtNumUpTo(amt, 2)}</span>
+              <span className="font-bold tabular-nums text-figure">{fmtNumUpTo(amt, 2)}</span>
             </div>
           </div>
 

@@ -3,26 +3,9 @@ import { Download } from "lucide-react";
 
 export default function InstallButton() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [isStandalone, setIsStandalone] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
+  const [showHint, setShowHint] = useState(false);
 
   useEffect(() => {
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true;
-    if (standalone) {
-      setIsStandalone(true);
-      return;
-    }
-
-    const isiOS =
-      /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase()) &&
-      !window.MSStream;
-    if (isiOS) {
-      setIsIOS(true);
-      return;
-    }
-
     const handler = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
@@ -32,32 +15,31 @@ export default function InstallButton() {
   }, []);
 
   const handleInstall = async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    setDeferredPrompt(null);
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      setDeferredPrompt(null);
+      return;
+    }
+    setShowHint((v) => !v);
   };
 
-  if (isStandalone) return null;
-
-  if (isIOS) {
-    return (
-      <p className="text-[10px] text-muted-foreground text-center leading-relaxed">
-        En iPhone: toca el botón Compartir y selecciona "Agregar a pantalla de
-        inicio"
-      </p>
-    );
-  }
-
-  if (!deferredPrompt) return null;
-
   return (
-    <button
-      onClick={handleInstall}
-      className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
-    >
-      <Download className="w-3.5 h-3.5" />
-      Instalar app
-    </button>
+    <div className="flex flex-col items-center gap-1">
+      <button
+        onClick={handleInstall}
+        className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
+      >
+        <Download className="w-3.5 h-3.5" />
+        Instalar app
+      </button>
+      {showHint && !deferredPrompt && (
+        <p className="text-[10px] text-muted-foreground text-center leading-relaxed max-w-[220px]">
+          En iPhone: toca el botón Compartir y selecciona "Agregar a pantalla de
+          inicio". En Android/Chrome: usa el menú del navegador (⋮) y elige
+          "Instalar app" o "Agregar a pantalla de inicio".
+        </p>
+      )}
+    </div>
   );
 }

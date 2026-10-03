@@ -90,7 +90,7 @@ export default function CalculadoraTab({ data }) {
                 <div className="text-[11px] text-muted-foreground uppercase tracking-wider mb-0.5">
                   {row.label}
                 </div>
-                <div className="text-xl font-bold tabular-nums">{dv}</div>
+                <div className="text-xl font-bold tabular-nums text-figure">{dv}</div>
               </div>
               <button
                 onClick={() => copy(dv)}

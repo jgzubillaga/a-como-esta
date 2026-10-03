@@ -6,6 +6,7 @@
   :root {
     --background: 60 20% 98%;
     --foreground: 0 0% 4%;
+    --figure: 72 17% 24%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 4%;
     --popover: 0 0% 100%;
@@ -47,6 +48,7 @@
     :root {
       --background: 0 0% 4%;
       --foreground: 60 20% 98%;
+      --figure: 72 15% 68%;
       --card: 0 0% 8%;
       --card-foreground: 60 20% 98%;
       --popover: 0 0% 8%;
