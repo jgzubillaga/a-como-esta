@@ -6,16 +6,16 @@ const LOGO_URL =
 
 export default function Footer() {
   return (
-    <footer className="mt-8 pt-6 border-t border-border flex flex-col items-center gap-3">
+    <footer className="mt-4 pt-3 border-t border-border flex flex-col items-center gap-2">
       <div className="flex items-center gap-2">
-        <div className="h-5 w-5 rounded-md overflow-hidden dark:bg-white/90">
+        <div className="h-4 w-4 rounded-md overflow-hidden dark:bg-white/90">
           <Image
             src={LOGO_URL}
             alt="JGZ"
             className="h-full w-full object-contain"
           />
         </div>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           Hecho por Juan Gerardo Zubillaga
         </span>
       </div>
