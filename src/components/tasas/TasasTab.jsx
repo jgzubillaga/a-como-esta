@@ -1,5 +1,5 @@
-import { RefreshCw, AlertTriangle } from "lucide-react";
-import { fmtNum, fmtFecha, fmtRelative } from "./format";
+import { RefreshCw, AlertTriangle, CalendarClock } from "lucide-react";
+import { fmtRate, fmtFecha, fmtRelative } from "./format";
 import RateLogo from "./RateLogo";
 
 function StaleBadge({ stale }) {
@@ -28,42 +28,9 @@ function BcvCard({ title, d }) {
           </div>
         </div>
         <div className="text-right shrink-0">
+          <StaleBadge stale={stale} />
           <div className="text-2xl font-extrabold tabular-nums text-figure leading-tight">
-            {fmtNum(value)}
-            <span className="text-xs text-muted-foreground font-medium ml-0.5">Bs.</span>
-          </div>
-        </div>
-      </div>
-
-      {d?.proxima != null && (
-        <div className="flex items-center justify-between mt-2 pt-2 border-t border-border">
-          <span className="text-[10px] text-muted-foreground truncate">
-            Mañana · {fmtFecha(d.proximaFecha)}
-          </span>
-          <span className="text-sm font-bold tabular-nums text-figure shrink-0">
-            {fmtNum(d.proxima)}
-            <span className="text-[10px] text-muted-foreground font-medium ml-0.5">Bs.</span>
-          </span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ParaleloCard({ d }) {
-  const value = d?.paralelo;
-  return (
-    <div className="bg-card rounded-xl p-3 border border-border">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <RateLogo type="paralelo" className="h-6 w-6" />
-          <div className="min-w-0">
-            <div className="text-xs font-medium truncate">Tasa Paralela</div>
-          </div>
-        </div>
-        <div className="text-right shrink-0">
-          <div className="text-2xl font-extrabold tabular-nums text-figure leading-tight">
-            {fmtNum(value)}
+            {fmtRate(value)}
             <span className="text-xs text-muted-foreground font-medium ml-0.5">Bs.</span>
           </div>
         </div>
@@ -91,7 +58,7 @@ function BinanceCard({ d }) {
         <div className="text-right shrink-0">
           <StaleBadge stale={stale} />
           <div className="text-2xl font-extrabold tabular-nums text-figure leading-tight">
-            {fmtNum(value)}
+            {fmtRate(value)}
             <span className="text-xs text-muted-foreground font-medium ml-0.5">Bs.</span>
           </div>
         </div>
@@ -102,15 +69,41 @@ function BinanceCard({ d }) {
           <span className="text-[10px] text-muted-foreground">Compra</span>
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold tabular-nums text-figure">
-              {fmtNum(rate.buy)}
+              {fmtRate(rate.buy)}
             </span>
             <span className="text-[10px] text-muted-foreground">Venta</span>
             <span className="text-xs font-bold tabular-nums text-figure">
-              {fmtNum(rate.sell)}
+              {fmtRate(rate.sell)}
             </span>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function BcvMananaCard({ d }) {
+  const value = d?.proxima;
+  const fecha = d?.proximaFecha;
+  if (value == null) return null;
+
+  return (
+    <div className="bg-secondary/40 rounded-xl p-3 border border-border">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <CalendarClock className="w-5 h-5 text-muted-foreground shrink-0" />
+          <div className="min-w-0">
+            <div className="text-xs font-medium truncate">Dólar BCV día siguiente</div>
+            <div className="text-[10px] text-muted-foreground">{fmtFecha(fecha)}</div>
+          </div>
+        </div>
+        <div className="text-right shrink-0">
+          <div className="text-xl font-extrabold tabular-nums text-figure leading-tight">
+            {fmtRate(value)}
+            <span className="text-xs text-muted-foreground font-medium ml-0.5">Bs.</span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -120,8 +113,8 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
     <div className="space-y-2">
       <BcvCard title="Dólar oficial BCV" d={data?.usd} />
       <BcvCard title="Euro oficial BCV" d={data?.eur} />
-      <ParaleloCard d={data?.usd} />
       <BinanceCard d={data?.usd} />
+      <BcvMananaCard d={data?.usd} />
 
       {data?.usd?.brecha != null && (
         <div className="bg-secondary/50 rounded-lg px-3 py-1.5 flex items-center justify-between">

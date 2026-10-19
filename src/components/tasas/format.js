@@ -106,3 +106,54 @@ export function parseAmount(str) {
   }
   return parseFloat(s) || 0;
 }
+
+export function fmtRate(value) {
+  if (value == null) return "—";
+  return new Intl.NumberFormat("es-VE", {
+    maximumFractionDigits: 10,
+    minimumFractionDigits: 0,
+  }).format(value);
+}
+
+export function formatAmountInput(raw) {
+  const s = String(raw).trim();
+  if (!s) return "";
+
+  const cleaned = s.replace(/[^\d.,]/g, "");
+  if (!cleaned) return "";
+
+  const commaIdx = cleaned.indexOf(",");
+  let intDigits, decDigits = "";
+  let hasDecimal = false;
+
+  if (commaIdx !== -1) {
+    intDigits = cleaned.substring(0, commaIdx).replace(/[^\d]/g, "");
+    decDigits = cleaned.substring(commaIdx + 1).replace(/[^\d]/g, "");
+    hasDecimal = true;
+  } else {
+    const dotCount = (cleaned.match(/\./g) || []).length;
+    if (dotCount === 1) {
+      const dotIdx = cleaned.indexOf(".");
+      const afterDot = cleaned.substring(dotIdx + 1);
+      if (afterDot.length <= 2) {
+        intDigits = cleaned.substring(0, dotIdx).replace(/[^\d]/g, "");
+        decDigits = afterDot.replace(/[^\d]/g, "");
+        hasDecimal = true;
+      } else {
+        intDigits = cleaned.replace(/[^\d]/g, "");
+      }
+    } else {
+      intDigits = cleaned.replace(/[^\d]/g, "");
+    }
+  }
+
+  intDigits = intDigits.replace(/^0+(?=\d)/, "");
+  if (!intDigits) intDigits = "0";
+
+  intDigits = intDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+  if (hasDecimal) {
+    return intDigits + "," + decDigits;
+  }
+  return intDigits;
+}

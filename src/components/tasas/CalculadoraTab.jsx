@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowLeftRight, Copy, Check, Share2 } from "lucide-react";
-import { fmtBs, fmtNum, parseAmount } from "./format";
+import { fmtBs, fmtNum, fmtRate, parseAmount, formatAmountInput } from "./format";
 import { useCopy } from "./useCopy";
 
 export default function CalculadoraTab({ data }) {
@@ -33,8 +33,8 @@ export default function CalculadoraTab({ data }) {
 
   const formula = rateValue && amt > 0
     ? direction === "toBs"
-      ? `${fmtNum(amt)} ${symbol} × ${fmtNum(rateValue)} Bs. = ${fmtBs(result)}`
-      : `${fmtNum(amt)} Bs. ÷ ${fmtNum(rateValue)} = ${symbol} ${fmtNum(result)}`
+      ? `${fmtNum(amt)} ${symbol} × ${fmtRate(rateValue)} Bs. = ${fmtBs(result)}`
+      : `${fmtNum(amt)} Bs. ÷ ${fmtRate(rateValue)} = ${symbol} ${fmtNum(result)}`
     : null;
 
   const handleShare = async () => {
@@ -103,7 +103,7 @@ export default function CalculadoraTab({ data }) {
           type="text"
           inputMode="decimal"
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={(e) => setAmount(formatAmountInput(e.target.value))}
           placeholder="0,00"
           className="w-full bg-card border border-border rounded-xl pl-10 pr-12 py-4 text-xl font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
         />
@@ -116,7 +116,7 @@ export default function CalculadoraTab({ data }) {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        {direction === "toBs" ? `${symbol} → Bs.` : `Bs. → ${symbol}`} · Tasa {rateLabel}: {rateValue ? fmtNum(rateValue) : "—"} Bs.
+        {direction === "toBs" ? `${symbol} → Bs.` : `Bs. → ${symbol}`} · Tasa {rateLabel}: {rateValue ? fmtRate(rateValue) : "—"} Bs.
       </p>
 
       {resultDisplay && (
