@@ -92,5 +92,17 @@ export function todayLabel() {
 }
 
 export function parseAmount(str) {
-  return parseFloat(String(str).replace(",", ".")) || 0;
+  const s = String(str).trim();
+  if (!s) return 0;
+  const lastComma = s.lastIndexOf(",");
+  const lastDot = s.lastIndexOf(".");
+  if (lastComma > lastDot) {
+    // Formato venezolano: coma decimal, puntos de miles
+    return parseFloat(s.replace(/\./g, "").replace(",", ".")) || 0;
+  }
+  if (lastDot > lastComma) {
+    // Formato inglés: punto decimal, comas de miles
+    return parseFloat(s.replace(/,/g, "")) || 0;
+  }
+  return parseFloat(s) || 0;
 }

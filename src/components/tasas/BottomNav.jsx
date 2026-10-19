@@ -1,10 +1,10 @@
-import { TrendingUp, Calculator, Coins, LineChart } from "lucide-react";
+import { ChartNoAxesCombined, Calculator, History, HandCoins } from "lucide-react";
 
 const tabs = [
-  { id: "tasas", label: "Tasas", icon: TrendingUp },
+  { id: "tasas", label: "Tasa", icon: ChartNoAxesCombined },
   { id: "calc", label: "Calculadora", icon: Calculator },
-  { id: "historial", label: "Historial", icon: LineChart },
-  { id: "nere", label: "Ñereñere", icon: Coins, accent: true },
+  { id: "historial", label: "Historial", icon: History },
+  { id: "nere", label: "Ñereñere", icon: HandCoins, accent: true },
 ];
 
 export default function BottomNav({ tab, setTab }) {

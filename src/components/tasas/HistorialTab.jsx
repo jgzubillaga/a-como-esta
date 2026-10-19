@@ -48,7 +48,7 @@ export default function HistorialTab() {
       }
     };
     addToMap(data.bcv || [], "BCV");
-    addToMap(data.binance || [], "Binance P2P");
+    addToMap(data.binance || [], "Binance");
     addToMap(data.paralelo || [], "Paralelo");
     return Object.values(dateMap).sort((a, b) =>
       a.fecha.localeCompare(b.fecha)
@@ -151,7 +151,7 @@ export default function HistorialTab() {
               />
               <Legend wrapperStyle={{ fontSize: "11px" }} />
               <Line type="monotone" dataKey="BCV" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="Binance P2P" stroke="#f59e0b" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="Binance" stroke="#f59e0b" strokeWidth={2} dot={false} />
               <Line type="monotone" dataKey="Paralelo" stroke="#6366f1" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>

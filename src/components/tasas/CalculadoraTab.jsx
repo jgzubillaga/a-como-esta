@@ -17,9 +17,7 @@ export default function CalculadoraTab({ data }) {
   const rateValue = rateSource === "bcv"
     ? rates?.vigente
     : rates?.p2p?.median ?? rates?.paralelo;
-  const rateLabel = rateSource === "bcv"
-    ? "BCV"
-    : rates?.p2p?.fuente || "P2P";
+  const rateLabel = rateSource === "bcv" ? "BCV" : "Binance";
 
   const result = rateValue && amt > 0
     ? direction === "toBs"
@@ -93,7 +91,7 @@ export default function CalculadoraTab({ data }) {
               : "bg-card text-muted-foreground border border-border"
           }`}
         >
-          Tasa P2P
+          Tasa Binance
         </button>
       </div>
 
