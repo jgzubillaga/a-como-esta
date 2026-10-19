@@ -10,6 +10,7 @@ const PERIODS = [
   { days: 7, label: "7 días" },
   { days: 30, label: "30 días" },
   { days: 90, label: "90 días" },
+  { days: 0, label: "Todo" },
 ];
 
 export default function HistorialTab() {
@@ -59,12 +60,12 @@ export default function HistorialTab() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-4 gap-2">
         {PERIODS.map((p) => (
           <button
             key={p.days}
             onClick={() => setDays(p.days)}
-            className={`py-2.5 rounded-xl font-medium text-xs transition-colors ${
+            className={`py-2.5 rounded-xl font-medium text-[11px] transition-colors ${
               days === p.days
                 ? "bg-primary text-primary-foreground"
                 : "bg-card text-muted-foreground border border-border"
@@ -147,7 +148,7 @@ export default function HistorialTab() {
                   const d = new Date(v + "T12:00:00");
                   return d.toLocaleDateString("es-VE", { day: "numeric", month: "long", year: "numeric" });
                 }}
-                formatter={(v) => fmtNum(v) + " Bs."}
+                formatter={(v) => "Bs. " + fmtNum(v)}
               />
               <Legend wrapperStyle={{ fontSize: "11px" }} />
               <Line type="monotone" dataKey="BCV" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />

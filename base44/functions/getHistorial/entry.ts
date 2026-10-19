@@ -12,23 +12,29 @@ export default async function(req: Request): Promise<Response> {
       if (body.currency) currency = String(body.currency);
     } catch {}
 
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - days);
-    const cutoffStr = cutoff.toISOString();
+    let cutoffStr: string;
+    if (days === 0) {
+      // "Todo": desde el 1 de enero de 2026
+      cutoffStr = '2026-01-01T00:00:00Z';
+    } else {
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - days);
+      cutoffStr = cutoff.toISOString();
+    }
 
     const { items: bcvItems } = await base44.asServiceRole.entities.RateSnapshot.filter(
       { source: 'bcv', currency, rate_type: 'vigente', fetched_at: { $gte: cutoffStr } },
-      { sort: 'fetched_at', limit: 500 }
+      { sort: 'fetched_at', limit: 1000 }
     );
 
     const { items: binanceItems } = await base44.asServiceRole.entities.RateSnapshot.filter(
       { source: 'binance_p2p', currency, rate_type: 'p2p_median', fetched_at: { $gte: cutoffStr } },
-      { sort: 'fetched_at', limit: 500 }
+      { sort: 'fetched_at', limit: 1000 }
     );
 
     const { items: paraleloItems } = await base44.asServiceRole.entities.RateSnapshot.filter(
       { source: 'paralelo', currency, rate_type: 'paralelo', fetched_at: { $gte: cutoffStr } },
-      { sort: 'fetched_at', limit: 500 }
+      { sort: 'fetched_at', limit: 1000 }
     );
 
     const dedup = (items: any[]) => {
