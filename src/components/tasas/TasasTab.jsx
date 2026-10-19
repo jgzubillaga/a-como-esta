@@ -30,8 +30,8 @@ function BcvCard({ title, d }) {
         <div className="text-right shrink-0">
           <StaleBadge stale={stale} />
           <div className="text-2xl font-extrabold tabular-nums text-figure leading-tight">
+            <span className="text-xs text-muted-foreground font-medium mr-0.5">Bs.</span>
             {fmtRate(value)}
-            <span className="text-xs text-muted-foreground font-medium ml-0.5">Bs.</span>
           </div>
         </div>
       </div>
@@ -58,8 +58,8 @@ function BinanceCard({ d }) {
         <div className="text-right shrink-0">
           <StaleBadge stale={stale} />
           <div className="text-2xl font-extrabold tabular-nums text-figure leading-tight">
+            <span className="text-xs text-muted-foreground font-medium mr-0.5">Bs.</span>
             {fmtRate(value)}
-            <span className="text-xs text-muted-foreground font-medium ml-0.5">Bs.</span>
           </div>
         </div>
       </div>
@@ -69,11 +69,11 @@ function BinanceCard({ d }) {
           <span className="text-[10px] text-muted-foreground">Compra</span>
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold tabular-nums text-figure">
-              {fmtRate(rate.buy)}
+              Bs. {fmtRate(rate.buy)}
             </span>
             <span className="text-[10px] text-muted-foreground">Venta</span>
             <span className="text-xs font-bold tabular-nums text-figure">
-              {fmtRate(rate.sell)}
+              Bs. {fmtRate(rate.sell)}
             </span>
           </div>
         </div>
@@ -99,8 +99,8 @@ function BcvMananaCard({ d }) {
         </div>
         <div className="text-right shrink-0">
           <div className="text-xl font-extrabold tabular-nums text-figure leading-tight">
+            <span className="text-xs text-muted-foreground font-medium mr-0.5">Bs.</span>
             {fmtRate(value)}
-            <span className="text-xs text-muted-foreground font-medium ml-0.5">Bs.</span>
           </div>
         </div>
       </div>

@@ -33,7 +33,7 @@ export function fmtNumUpTo(value, maxDecimals = 4) {
 }
 
 export function fmtBs(value) {
-  return value != null ? fmtNum(value) + " Bs." : "—";
+  return value != null ? "Bs. " + fmtNum(value) : "—";
 }
 
 export function fmtFecha(str) {

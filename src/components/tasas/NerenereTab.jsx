@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
-import { fmtBs, fmtNum, fmtNumUpTo, fmtRate, parseAmount, formatAmountInput } from "./format";
+import { fmtBs, fmtNum, fmtNumUpTo, fmtRate, parseAmount } from "./format";
 import { useCopy } from "./useCopy";
 
 export default function NerenereTab({ data }) {
@@ -55,7 +55,7 @@ export default function NerenereTab({ data }) {
             type="text"
             inputMode="decimal"
             value={amount}
-            onChange={(e) => setAmount(formatAmountInput(e.target.value))}
+            onChange={(e) => setAmount(e.target.value)}
             placeholder="0,00"
             className="w-full bg-card border border-border rounded-xl pl-8 pr-4 py-3 text-xl font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
           />
@@ -72,19 +72,19 @@ export default function NerenereTab({ data }) {
             <div className="flex justify-between items-baseline">
               <span className="text-sm text-muted-foreground">Tasa $ BCV</span>
               <span className="font-bold tabular-nums text-figure">
-                {usdRate != null ? fmtRate(usdRate) : "—"} Bs.
+                {usdRate != null ? `Bs. ${fmtRate(usdRate)}` : "—"}
               </span>
             </div>
             <div className="flex justify-between items-baseline">
               <span className="text-sm text-muted-foreground">Tasa € BCV</span>
               <span className="font-bold tabular-nums text-figure">
-                {eurRate != null ? fmtRate(eurRate) : "—"} Bs.
+                {eurRate != null ? `Bs. ${fmtRate(eurRate)}` : "—"}
               </span>
             </div>
             <div className="flex justify-between items-baseline border-t border-border pt-2.5">
               <span className="text-sm text-muted-foreground">Suma</span>
               <span className="font-bold tabular-nums text-figure">
-                {suma != null ? fmtRate(suma) : "—"} Bs.
+                {suma != null ? `Bs. ${fmtRate(suma)}` : "—"}
               </span>
             </div>
             <div className="flex justify-between items-baseline">
