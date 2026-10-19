@@ -2,7 +2,7 @@ import { Banknote } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
 const LOGOS = {
-  bcv: "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/e2199839b_generated_image.png",
+  bcv: "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/67b4d915c_images-removebg-preview.png",
   binance: "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/fa8461315_generated_image.png",
 };
 
