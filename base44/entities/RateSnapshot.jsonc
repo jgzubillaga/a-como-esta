@@ -1,0 +1,72 @@
+{
+  "name": "RateSnapshot",
+  "type": "object",
+  "properties": {
+    "source": {
+      "type": "string",
+      "enum": [
+        "bcv",
+        "binance_p2p",
+        "paralelo"
+      ],
+      "description": "Fuente de la tasa"
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "usd",
+        "eur"
+      ],
+      "description": "Moneda (d\u00f3lar o euro)"
+    },
+    "rate_type": {
+      "type": "string",
+      "enum": [
+        "vigente",
+        "proxima",
+        "paralelo",
+        "p2p_buy",
+        "p2p_sell",
+        "p2p_median"
+      ],
+      "description": "Tipo de tasa"
+    },
+    "value": {
+      "type": "number",
+      "description": "Valor de la tasa"
+    },
+    "fecha": {
+      "type": "string",
+      "description": "Fecha a la que aplica la tasa (YYYY-MM-DD)"
+    },
+    "fetched_at": {
+      "type": "string",
+      "description": "Fecha y hora de consulta (ISO 8601)"
+    }
+  },
+  "required": [
+    "source",
+    "currency",
+    "rate_type",
+    "value",
+    "fecha"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

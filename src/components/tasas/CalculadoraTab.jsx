@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { ArrowLeftRight, Copy, Check } from "lucide-react";
+import { ArrowLeftRight, Copy, Check, Share2 } from "lucide-react";
 import { fmtBs, fmtNum, parseAmount } from "./format";
 import { useCopy } from "./useCopy";
 
 export default function CalculadoraTab({ data }) {
   const [moneda, setMoneda] = useState("usd");
+  const [rateSource, setRateSource] = useState("bcv");
   const [amount, setAmount] = useState("");
   const [direction, setDirection] = useState("toBs");
   const { copied, copy } = useCopy();
@@ -13,20 +14,39 @@ export default function CalculadoraTab({ data }) {
   const amt = parseAmount(amount);
   const symbol = moneda === "usd" ? "$" : "€";
 
-  const convert = (rate) => {
-    if (!rate || amt <= 0) return null;
-    return direction === "toBs" ? amt * rate : amt / rate;
-  };
+  const rateValue = rateSource === "bcv"
+    ? rates?.vigente
+    : rates?.p2p?.median ?? rates?.paralelo;
+  const rateLabel = rateSource === "bcv"
+    ? "BCV"
+    : rates?.p2p?.fuente || "P2P";
 
-  const rows = [
-    { label: "Paralelo", value: rates ? convert(rates.paralelo) : null },
-    { label: "BCV hoy", value: rates ? convert(rates.vigente) : null },
-    { label: "BCV mañana", value: rates ? convert(rates.proxima) : null },
-  ];
+  const result = rateValue && amt > 0
+    ? direction === "toBs"
+      ? amt * rateValue
+      : amt / rateValue
+    : null;
 
-  const displayValue = (val) => {
-    if (val == null) return "—";
-    return direction === "toBs" ? fmtBs(val) : `${symbol} ${fmtNum(val)}`;
+  const resultDisplay = result != null
+    ? direction === "toBs"
+      ? fmtBs(result)
+      : `${symbol} ${fmtNum(result)}`
+    : null;
+
+  const formula = rateValue && amt > 0
+    ? direction === "toBs"
+      ? `${fmtNum(amt)} ${symbol} × ${fmtNum(rateValue)} Bs. = ${fmtBs(result)}`
+      : `${fmtNum(amt)} Bs. ÷ ${fmtNum(rateValue)} = ${symbol} ${fmtNum(result)}`
+    : null;
+
+  const handleShare = async () => {
+    if (!resultDisplay) return;
+    const text = `${resultDisplay} (tasa ${rateLabel}: ${fmtNum(rateValue)} Bs.) — ¿A cómo está?`;
+    if (navigator.share) {
+      try { await navigator.share({ title: "¿A cómo está?", text }); } catch {}
+    } else {
+      copy(text);
+    }
   };
 
   return (
@@ -54,6 +74,29 @@ export default function CalculadoraTab({ data }) {
         </button>
       </div>
 
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          onClick={() => setRateSource("bcv")}
+          className={`py-2.5 rounded-xl font-medium text-xs transition-colors ${
+            rateSource === "bcv"
+              ? "bg-secondary text-foreground border border-border"
+              : "bg-card text-muted-foreground border border-border"
+          }`}
+        >
+          Tasa BCV
+        </button>
+        <button
+          onClick={() => setRateSource("p2p")}
+          className={`py-2.5 rounded-xl font-medium text-xs transition-colors ${
+            rateSource === "p2p"
+              ? "bg-secondary text-foreground border border-border"
+              : "bg-card text-muted-foreground border border-border"
+          }`}
+        >
+          Tasa P2P
+        </button>
+      </div>
+
       <div className="relative">
         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl font-bold text-muted-foreground">
           {direction === "toBs" ? symbol : "Bs."}
@@ -75,37 +118,42 @@ export default function CalculadoraTab({ data }) {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        {direction === "toBs" ? `${symbol} → Bs.` : `Bs. → ${symbol}`}
+        {direction === "toBs" ? `${symbol} → Bs.` : `Bs. → ${symbol}`} · Tasa {rateLabel}: {rateValue ? fmtNum(rateValue) : "—"} Bs.
       </p>
 
-      <div className="space-y-2">
-        {rows.map((row) => {
-          const dv = displayValue(row.value);
-          return (
-            <div
-              key={row.label}
-              className="flex justify-between items-center bg-card rounded-xl p-4 border border-border"
-            >
-              <div>
-                <div className="text-[11px] text-muted-foreground uppercase tracking-wider mb-0.5">
-                  {row.label}
-                </div>
-                <div className="text-xl font-bold tabular-nums text-figure">{dv}</div>
-              </div>
-              <button
-                onClick={() => copy(dv)}
-                className="p-2 text-muted-foreground hover:text-primary"
-              >
-                {copied === dv ? (
-                  <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
-              </button>
+      {resultDisplay && (
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <div className="text-[11px] text-muted-foreground uppercase tracking-wider mb-2">
+            Resultado
+          </div>
+          <div className="text-3xl font-extrabold tabular-nums text-figure mb-3">
+            {resultDisplay}
+          </div>
+          {formula && (
+            <div className="text-[11px] text-muted-foreground bg-secondary/50 rounded-lg px-3 py-2 mb-3 font-mono">
+              {formula}
             </div>
-          );
-        })}
-      </div>
+          )}
+          <div className="flex gap-2">
+            <button
+              onClick={() => copy(resultDisplay)}
+              className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-secondary text-foreground text-xs font-medium hover:bg-secondary/80 transition-colors"
+            >
+              {copied === resultDisplay ? (
+                <><Check className="w-3.5 h-3.5 text-green-600 dark:text-green-400" /> Copiado</>
+              ) : (
+                <><Copy className="w-3.5 h-3.5" /> Copiar</>
+              )}
+            </button>
+            <button
+              onClick={handleShare}
+              className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-secondary text-foreground text-xs font-medium hover:bg-secondary/80 transition-colors"
+            >
+              <Share2 className="w-3.5 h-3.5" /> Compartir
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

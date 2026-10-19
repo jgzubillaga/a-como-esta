@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import BottomNav from "@/components/tasas/BottomNav";
 import TasasTab from "@/components/tasas/TasasTab";
 import CalculadoraTab from "@/components/tasas/CalculadoraTab";
+import HistorialTab from "@/components/tasas/HistorialTab";
 import NerenereTab from "@/components/tasas/NerenereTab";
 import { todayLabel } from "@/components/tasas/format";
 import Footer from "@/components/tasas/Footer";
@@ -60,6 +61,7 @@ export default function Home() {
           />
         )}
         {tab === "calc" && <CalculadoraTab data={data} />}
+        {tab === "historial" && <HistorialTab />}
         {tab === "nere" && <NerenereTab data={data} />}
 
         <Footer />
