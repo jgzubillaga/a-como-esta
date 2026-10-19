@@ -121,6 +121,7 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
       <BcvCard title="Euro oficial BCV — Vigente" d={data?.eur} />
       <BcvMananaCard title="Euro BCV — Próximo día hábil" d={data?.eur} />
       <BinanceCard d={data?.usd} />
+      <BinanceCard d={data?.eur} />
 
       {data?.usd?.brecha != null && (
         <div className="bg-secondary/50 rounded-lg px-3 py-1.5 flex items-center justify-between">
