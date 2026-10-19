@@ -132,7 +132,7 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
       )}
 
       <div className="flex items-center justify-between pt-1">
-        <span className="text-[10px] text-muted-foreground">{updatedTime}</span>
+        <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">{updatedTime}</span>
         <button
           onClick={onRefresh}
           disabled={loading}
