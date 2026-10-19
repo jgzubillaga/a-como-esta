@@ -16,8 +16,14 @@ export default function CalculadoraTab({ data }) {
 
   const rateValue = rateSource === "bcv"
     ? rates?.vigente
+    : rateSource === "bcv_proxima"
+    ? rates?.proxima
     : rates?.p2p?.median ?? rates?.paralelo;
-  const rateLabel = rateSource === "bcv" ? "BCV" : "Binance";
+  const rateLabel = rateSource === "bcv"
+    ? "BCV vigente"
+    : rateSource === "bcv_proxima"
+    ? "BCV próximo"
+    : "Binance";
 
   const result = rateValue && amt > 0
     ? direction === "toBs"
@@ -72,26 +78,37 @@ export default function CalculadoraTab({ data }) {
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         <button
           onClick={() => setRateSource("bcv")}
-          className={`py-2.5 rounded-xl font-medium text-xs transition-colors ${
+          className={`py-2.5 rounded-xl font-medium text-[11px] transition-colors ${
             rateSource === "bcv"
               ? "bg-secondary text-foreground border border-border"
               : "bg-card text-muted-foreground border border-border"
           }`}
         >
-          Tasa BCV
+          BCV Hoy
+        </button>
+        <button
+          onClick={() => setRateSource("bcv_proxima")}
+          disabled={!rates?.proxima}
+          className={`py-2.5 rounded-xl font-medium text-[11px] transition-colors disabled:opacity-40 ${
+            rateSource === "bcv_proxima"
+              ? "bg-secondary text-foreground border border-border"
+              : "bg-card text-muted-foreground border border-border"
+          }`}
+        >
+          BCV Próx.
         </button>
         <button
           onClick={() => setRateSource("p2p")}
-          className={`py-2.5 rounded-xl font-medium text-xs transition-colors ${
+          className={`py-2.5 rounded-xl font-medium text-[11px] transition-colors ${
             rateSource === "p2p"
               ? "bg-secondary text-foreground border border-border"
               : "bg-card text-muted-foreground border border-border"
           }`}
         >
-          Tasa Binance
+          Binance
         </button>
       </div>
 

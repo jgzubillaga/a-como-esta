@@ -14,16 +14,33 @@ function nowISO(): string {
 }
 
 function resolver(historico: any[]) {
+  // Ordenar por fecha efectiva de vigencia
   const ordenado = [...historico].sort(
     (a, b) => normFecha(a.fecha).localeCompare(normFecha(b.fecha))
   );
-  const ultimo = ordenado[ordenado.length - 1];
-  const anterior = ordenado[ordenado.length - 2];
   const hoy = hoyCaracas();
-  if (ultimo && normFecha(ultimo.fecha) > hoy) {
-    return { vigente: anterior || ultimo, proxima: ultimo };
+
+  let vigente: any = null;
+  let proxima: any = null;
+
+  for (const item of ordenado) {
+    const f = normFecha(item.fecha);
+    if (f <= hoy) {
+      // La tasa cuya fecha de vigencia es hoy o anterior → vigente
+      vigente = item;
+    } else if (!proxima) {
+      // La primera fecha futura → próxima (próximo día hábil)
+      proxima = item;
+      break;
+    }
   }
-  return { vigente: ultimo, proxima: null };
+
+  // Caso extremo: todos los registros son futuros (no debería ocurrir)
+  if (!vigente && ordenado.length > 0) {
+    vigente = ordenado[0];
+  }
+
+  return { vigente, proxima };
 }
 
 function median(nums: number[]): number {
@@ -229,29 +246,54 @@ export default async function(req: Request): Promise<Response> {
 }
 
 function storeSnapshot(base44: any, source: string, currency: string, rate_type: string, value: number, fecha: string, fetched_at: string) {
-  base44.asServiceRole.entities.RateSnapshot.create({
-    source, currency, rate_type, value, fecha, fetched_at,
-  }).catch(() => {});
+  // Usar upsert para evitar duplicados: clave única por (source, currency, rate_type, fecha)
+  base44.asServiceRole.entities.RateSnapshot.upsert(
+    [{ source, currency, rate_type, value, fecha, fetched_at }],
+    { key: ['source', 'currency', 'rate_type', 'fecha'] }
+  ).catch(() => {});
 }
 
 async function loadCachedBcv(base44: any) {
   try {
-    const { items: usdVigente } = await base44.asServiceRole.entities.RateSnapshot.filter(
-      { source: 'bcv', currency: 'usd', rate_type: 'vigente' },
-      { sort: '-fetched_at', limit: 1 }
-    );
-    const { items: usdProxima } = await base44.asServiceRole.entities.RateSnapshot.filter(
-      { source: 'bcv', currency: 'usd', rate_type: 'proxima' },
-      { sort: '-fetched_at', limit: 1 }
-    );
-    const { items: eurVigente } = await base44.asServiceRole.entities.RateSnapshot.filter(
-      { source: 'bcv', currency: 'eur', rate_type: 'vigente' },
-      { sort: '-fetched_at', limit: 1 }
-    );
-    const { items: eurProxima } = await base44.asServiceRole.entities.RateSnapshot.filter(
-      { source: 'bcv', currency: 'eur', rate_type: 'proxima' },
-      { sort: '-fetched_at', limit: 1 }
-    );
+    // Cargar snapshots BCV recientes y deduplicar por fecha efectiva
+    const loadHist = async (currency: string) => {
+      const { items } = await base44.asServiceRole.entities.RateSnapshot.filter(
+        { source: 'bcv', currency, rate_type: { $in: ['vigente', 'proxima'] } },
+        { sort: '-fetched_at', limit: 100 }
+      );
+      const byDate: Record<string, any> = {};
+      for (const item of items) {
+        const d = normFecha(item.fecha);
+        if (!d) continue;
+        if (!byDate[d] || item.fetched_at > byDate[d].fetched_at) {
+          byDate[d] = item;
+        }
+      }
+      return Object.values(byDate);
+    };
+
+    // Aplicar la misma lógica de vigencia por fecha efectiva
+    const usdResuelto = resolver(await loadHist('usd'));
+    const eurResuelto = resolver(await loadHist('eur'));
+
+    const usd = usdResuelto.vigente ? {
+      vigente: usdResuelto.vigente.value,
+      vigenteFecha: usdResuelto.vigente.fecha,
+      proxima: usdResuelto.proxima?.value ?? null,
+      proximaFecha: usdResuelto.proxima?.fecha ?? null,
+      fuente: 'BCV (caché)',
+      actualizado: usdResuelto.vigente.fetched_at,
+    } : null;
+
+    const eur = eurResuelto.vigente ? {
+      vigente: eurResuelto.vigente.value,
+      vigenteFecha: eurResuelto.vigente.fecha,
+      proxima: eurResuelto.proxima?.value ?? null,
+      proximaFecha: eurResuelto.proxima?.fecha ?? null,
+      fuente: 'BCV (caché)',
+      actualizado: eurResuelto.vigente.fetched_at,
+    } : null;
+
     const { items: parUsd } = await base44.asServiceRole.entities.RateSnapshot.filter(
       { source: 'paralelo', currency: 'usd', rate_type: 'paralelo' },
       { sort: '-fetched_at', limit: 1 }
@@ -260,24 +302,6 @@ async function loadCachedBcv(base44: any) {
       { source: 'paralelo', currency: 'eur', rate_type: 'paralelo' },
       { sort: '-fetched_at', limit: 1 }
     );
-
-    const usd = usdVigente[0] ? {
-      vigente: usdVigente[0].value,
-      vigenteFecha: usdVigente[0].fecha,
-      proxima: usdProxima[0]?.value ?? null,
-      proximaFecha: usdProxima[0]?.fecha ?? null,
-      fuente: 'BCV (caché)',
-      actualizado: usdVigente[0].fetched_at,
-    } : null;
-
-    const eur = eurVigente[0] ? {
-      vigente: eurVigente[0].value,
-      vigenteFecha: eurVigente[0].fecha,
-      proxima: eurProxima[0]?.value ?? null,
-      proximaFecha: eurProxima[0]?.fecha ?? null,
-      fuente: 'BCV (caché)',
-      actualizado: eurVigente[0].fetched_at,
-    } : null;
 
     return {
       usd, eur,

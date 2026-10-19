@@ -82,10 +82,9 @@ function BinanceCard({ d }) {
   );
 }
 
-function BcvMananaCard({ d }) {
+function BcvMananaCard({ title, d }) {
   const value = d?.proxima;
   const fecha = d?.proximaFecha;
-  if (value == null) return null;
 
   return (
     <div className="bg-secondary/40 rounded-xl p-3 border border-border">
@@ -93,15 +92,21 @@ function BcvMananaCard({ d }) {
         <div className="flex items-center gap-2 min-w-0">
           <CalendarClock className="w-5 h-5 text-muted-foreground shrink-0" />
           <div className="min-w-0">
-            <div className="text-xs font-medium truncate">Dólar BCV día siguiente</div>
-            <div className="text-[10px] text-muted-foreground">{fmtFecha(fecha)}</div>
+            <div className="text-xs font-medium truncate">{title}</div>
+            <div className="text-[10px] text-muted-foreground">
+              {value != null ? fmtFecha(fecha) : "Pendiente de publicación"}
+            </div>
           </div>
         </div>
         <div className="text-right shrink-0">
-          <div className="text-xl font-extrabold tabular-nums text-figure leading-tight">
-            <span className="text-xs text-muted-foreground font-medium mr-0.5">Bs.</span>
-            {fmtRate(value)}
-          </div>
+          {value != null ? (
+            <div className="text-xl font-extrabold tabular-nums text-figure leading-tight">
+              <span className="text-xs text-muted-foreground font-medium mr-0.5">Bs.</span>
+              {fmtRate(value)}
+            </div>
+          ) : (
+            <div className="text-[11px] text-muted-foreground italic">Pendiente</div>
+          )}
         </div>
       </div>
     </div>
@@ -111,10 +116,11 @@ function BcvMananaCard({ d }) {
 export default function TasasTab({ data, loading, error, updatedTime, onRefresh }) {
   return (
     <div className="space-y-2">
-      <BcvCard title="Dólar oficial BCV" d={data?.usd} />
-      <BcvCard title="Euro oficial BCV" d={data?.eur} />
+      <BcvCard title="Dólar oficial BCV — Vigente" d={data?.usd} />
+      <BcvMananaCard title="Dólar BCV — Próximo día hábil" d={data?.usd} />
+      <BcvCard title="Euro oficial BCV — Vigente" d={data?.eur} />
+      <BcvMananaCard title="Euro BCV — Próximo día hábil" d={data?.eur} />
       <BinanceCard d={data?.usd} />
-      <BcvMananaCard d={data?.usd} />
 
       {data?.usd?.brecha != null && (
         <div className="bg-secondary/50 rounded-lg px-3 py-1.5 flex items-center justify-between">
