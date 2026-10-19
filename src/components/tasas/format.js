@@ -110,8 +110,8 @@ export function parseAmount(str) {
 export function fmtRate(value) {
   if (value == null) return "—";
   return new Intl.NumberFormat("es-VE", {
-    maximumFractionDigits: 10,
-    minimumFractionDigits: 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(value);
 }
 
