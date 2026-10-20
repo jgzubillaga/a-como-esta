@@ -22,13 +22,11 @@ export default function Footer() {
           Hecho por Juan Gerardo Zubillaga
         </span>
       </div>
-      <div className="h-6 w-auto opacity-80">
-        <Image
-          src={CARORA_LOGO_URL}
-          alt="Carora"
-          className="h-full w-auto object-contain"
-        />
-      </div>
+      <img
+        src={CARORA_LOGO_URL}
+        alt="Carora"
+        className="h-8 w-8 opacity-80 object-contain"
+      />
       <InstallButton />
     </footer>
   );
