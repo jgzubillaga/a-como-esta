@@ -5,7 +5,7 @@ const LOGO_URL =
   "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/fd74ab23c_JGZ_LOGO__500_x_500_px_-removebg-preview.ico";
 
 const CARORA_LOGO_URL =
-  "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/4318a553d_7.png";
+  "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/cca5cd333_4.png";
 
 export default function Footer() {
   return (
