@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 import regularTtf from "@/assets/fonts/PlusJakartaSans-Regular.ttf";
 import semiBoldTtf from "@/assets/fonts/PlusJakartaSans-SemiBold.ttf";
 import boldTtf from "@/assets/fonts/PlusJakartaSans-Bold.ttf";
+import { dailyMessage } from "@/lib/dailyMessage";
 
 const PDF_FONT = "PlusJakarta";
 const W = 210;
@@ -143,6 +144,15 @@ function drawFooter(doc, caroraLogo, jgzLogo) {
       x += widths[i] + gap;
     });
   }
+
+  const { text, source } = dailyMessage();
+  doc.setFont(PDF_FONT, "normal");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...MUTED);
+  doc.text(source ? `${text} — ${source}` : text, W / 2, 277, {
+    align: "center",
+    maxWidth: inner - 10,
+  });
 }
 
 function drawDisclaimer(doc) {

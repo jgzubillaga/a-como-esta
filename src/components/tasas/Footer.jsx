@@ -1,5 +1,6 @@
 import { Image } from "@/components/ui/image";
 import InstallButton from "./InstallButton";
+import { dailyMessage } from "@/lib/dailyMessage";
 
 const LOGO_URL =
   "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/fd74ab23c_JGZ_LOGO__500_x_500_px_-removebg-preview.ico";
@@ -8,6 +9,8 @@ const CARORA_LOGO_URL =
   "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/cca5cd333_4.png";
 
 export default function Footer() {
+  const message = dailyMessage();
+
   return (
     <footer className="mt-2 pt-1.5 border-t border-border flex flex-col items-center gap-1">
       <div className="flex items-center gap-3">
@@ -24,6 +27,14 @@ export default function Footer() {
           className="h-8 w-8 opacity-80 object-contain"
         />
       </div>
+
+      <p className="px-6 text-center text-[10px] italic leading-snug text-muted-foreground">
+        {message.text}
+        {message.source && (
+          <span className="not-italic opacity-70"> — {message.source}</span>
+        )}
+      </p>
+
       <InstallButton />
     </footer>
   );
