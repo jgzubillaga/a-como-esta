@@ -21,18 +21,30 @@ const MUTED = [128, 128, 122];
 const BORDER = [229, 229, 224];
 const PAPER = [250, 250, 247];
 
-async function loadLogo(url) {
+async function loadLogo(url, maxPx = 220) {
   try {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.src = url;
     await img.decode();
+
+    // Se incrusta reducido: el tamaño impreso es de pocos milímetros,
+    // así el PDF pesa cientos de KB en lugar de varios MB.
+    const scale = Math.min(1, maxPx / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+
     const canvas = document.createElement("canvas");
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
-    canvas.getContext("2d").drawImage(img, 0, 0);
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, w, h);
+
     return {
-      dataUrl: canvas.toDataURL("image/png"),
+      dataUrl: canvas.toDataURL("image/jpeg", 0.9),
       ratio: img.naturalWidth / img.naturalHeight,
     };
   } catch {
@@ -67,14 +79,16 @@ function loadPdfFonts() {
 
 async function prepareDoc(title) {
   const [appLogo, caroraLogo, jgzLogo, fonts] = await Promise.all([
-    ...[APP_LOGO_URL, CARORA_LOGO_URL, JGZ_LOGO_URL].map(loadLogo),
+    loadLogo(APP_LOGO_URL, 200),
+    loadLogo(CARORA_LOGO_URL, 180),
+    loadLogo(JGZ_LOGO_URL, 150),
     loadPdfFonts(),
     document.fonts?.ready,
   ]);
 
   const [regularBase64, semiBoldBase64, boldBase64] = fonts;
 
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   doc.setProperties({ title });
 
   doc.addFileToVFS("PlusJakartaSans-Regular.ttf", regularBase64);
@@ -89,7 +103,7 @@ async function prepareDoc(title) {
 }
 
 function drawHeader(doc, appLogo, subtitle, dateLabel, timeLabel) {
-  if (appLogo) doc.addImage(appLogo.dataUrl, "PNG", M, 15, 16, 16);
+  if (appLogo) doc.addImage(appLogo.dataUrl, "JPEG", M, 15, 16, 16);
 
   const textX = appLogo ? M + 21 : M;
   doc.setFont(PDF_FONT, "bold");
@@ -125,7 +139,7 @@ function drawFooter(doc, caroraLogo, jgzLogo) {
     const total = widths.reduce((a, b) => a + b, 0) + gap * (logos.length - 1);
     let x = (W - total) / 2;
     logos.forEach((logo, i) => {
-      doc.addImage(logo.dataUrl, "PNG", x, 255 + (13 - logo.h) / 2, widths[i], logo.h);
+      doc.addImage(logo.dataUrl, "JPEG", x, 255 + (13 - logo.h) / 2, widths[i], logo.h);
       x += widths[i] + gap;
     });
   }
