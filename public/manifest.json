@@ -1,11 +1,21 @@
 {
   "name": "¿A cómo está?",
   "short_name": "¿A cómo está?",
+  "start_url": "/",
+  "scope": "/",
+  "id": "/",
   "icons": [
     {
       "src": "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/b59fd7337_Gemini_Generated_Image_vdtfdrvdtfdrvdtf.jpg",
-      "sizes": "500x500",
-      "type": "image/jpeg"
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/b59fd7337_Gemini_Generated_Image_vdtfdrvdtfdrvdtf.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ],
   "theme_color": "#0F766E",

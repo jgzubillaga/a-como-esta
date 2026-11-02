@@ -93,6 +93,58 @@ const MESSAGES = [
     source: "Mateo 6:26",
   },
   { text: "El que ahorra hoy le compra opciones al mañana." },
+  {
+    text: "No ahorres lo que queda después de gastar; gasta lo que queda después de ahorrar.",
+    source: "Warren Buffett",
+  },
+  {
+    text: "El precio es lo que pagas, el valor es lo que recibes.",
+    source: "Warren Buffett",
+  },
+  {
+    text: "Regla número uno: nunca perder dinero. Regla número dos: no olvidar la regla número uno.",
+    source: "Warren Buffett",
+  },
+  {
+    text: "Alguien está hoy sentado a la sombra porque otro plantó un árbol hace mucho tiempo.",
+    source: "Warren Buffett",
+  },
+  {
+    text: "Si compras cosas que no necesitas, pronto tendrás que vender cosas que sí necesitas.",
+    source: "Warren Buffett",
+  },
+  {
+    text: "Nuestro período de tenencia favorito es para siempre.",
+    source: "Warren Buffett",
+  },
+  {
+    text: "El gran dinero no está en comprar y vender, sino en esperar.",
+    source: "Charlie Munger",
+  },
+  {
+    text: "Un centavo ahorrado es un centavo ganado.",
+    source: "Benjamin Franklin",
+  },
+  {
+    text: "Cuida de los pequeños gastos: un pequeño agujero basta para hundir un barco.",
+    source: "Benjamin Franklin",
+  },
+  {
+    text: "La inversión en conocimiento paga el mejor interés.",
+    source: "Benjamin Franklin",
+  },
+  {
+    text: "Nunca gastes tu dinero antes de tenerlo.",
+    source: "Thomas Jefferson",
+  },
+  {
+    text: "Vive hoy como nadie para que mañana puedas vivir como todos.",
+    source: "Dave Ramsey",
+  },
+  {
+    text: "Conoce bien lo que tienes y sabrás qué hacer con ello.",
+    source: "Peter Lynch",
+  },
 ];
 
 const dayNumber = () => {

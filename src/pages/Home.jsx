@@ -7,6 +7,7 @@ import HistorialTab from "@/components/tasas/HistorialTab";
 import NerenereTab from "@/components/tasas/NerenereTab";
 import { todayLabel } from "@/components/tasas/format";
 import Footer from "@/components/tasas/Footer";
+import InstallPrompt from "@/components/tasas/InstallPrompt";
 
 export default function Home() {
   const [data, setData] = useState(null);
@@ -68,6 +69,7 @@ export default function Home() {
       </div>
 
       <BottomNav tab={tab} setTab={setTab} />
+      <InstallPrompt />
     </div>
   );
 }

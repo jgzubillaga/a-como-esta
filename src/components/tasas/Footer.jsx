@@ -12,30 +12,32 @@ export default function Footer() {
   const message = dailyMessage();
 
   return (
-    <footer className="mt-2 pt-1.5 border-t border-border flex flex-col items-center gap-1">
-      <div className="flex items-center gap-3">
-        <div className="h-8 w-8 rounded-md overflow-hidden dark:bg-white/90">
-          <Image
-            src={LOGO_URL}
-            alt="JGZ"
-            className="h-full w-full object-contain"
+    <footer className="mt-2 flex flex-col items-center gap-1.5">
+      <InstallButton />
+
+      <div className="w-full border-t border-border pt-1.5 flex flex-col items-center gap-1">
+        <div className="flex items-center gap-3">
+          <div className="h-8 w-8 rounded-md overflow-hidden dark:bg-white/90">
+            <Image
+              src={LOGO_URL}
+              alt="JGZ"
+              className="h-full w-full object-contain"
+            />
+          </div>
+          <img
+            src={CARORA_LOGO_URL}
+            alt="Carora"
+            className="h-8 w-8 opacity-80 object-contain"
           />
         </div>
-        <img
-          src={CARORA_LOGO_URL}
-          alt="Carora"
-          className="h-8 w-8 opacity-80 object-contain"
-        />
+
+        <p className="px-6 text-center text-[10px] italic leading-snug text-muted-foreground">
+          {message.text}
+          {message.source && (
+            <span className="not-italic opacity-70"> — {message.source}</span>
+          )}
+        </p>
       </div>
-
-      <p className="px-6 text-center text-[10px] italic leading-snug text-muted-foreground">
-        {message.text}
-        {message.source && (
-          <span className="not-italic opacity-70"> — {message.source}</span>
-        )}
-      </p>
-
-      <InstallButton />
     </footer>
   );
 }
