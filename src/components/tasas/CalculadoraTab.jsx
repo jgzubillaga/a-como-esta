@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeftRight, Copy, Check, Share2 } from "lucide-react";
 import { fmtBs, fmtNum, fmtRate, parseAmount } from "./format";
 import { useCopy } from "./useCopy";
+import SendQuoteButton from "./SendQuoteButton";
 
 export default function CalculadoraTab({ data }) {
   const [moneda, setMoneda] = useState("usd");
@@ -166,6 +167,21 @@ export default function CalculadoraTab({ data }) {
             >
               <Share2 className="w-3.5 h-3.5" /> Compartir
             </button>
+          </div>
+          <div className="mt-2">
+            <SendQuoteButton
+              quote={{
+                currencyLabel: moneda === "usd" ? "Dólar ($)" : "Euro (€)",
+                rateLabel,
+                rateDisplay: `Bs. ${fmtRate(rateValue)}`,
+                amountDisplay:
+                  direction === "toBs"
+                    ? `${fmtNum(amt)} ${symbol}`
+                    : `Bs. ${fmtNum(amt)}`,
+                resultDisplay,
+                formula,
+              }}
+            />
           </div>
         </div>
       )}
