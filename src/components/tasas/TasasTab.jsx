@@ -1,6 +1,7 @@
 import { RefreshCw, AlertTriangle, CalendarClock } from "lucide-react";
 import { fmtRate, fmtFecha, fmtRelative } from "./format";
 import RateLogo from "./RateLogo";
+import RatesShare from "./RatesShare";
 
 function StaleBadge({ stale }) {
   if (!stale) return null;
@@ -142,6 +143,8 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
           Actualizar
         </button>
       </div>
+
+      <RatesShare data={data} />
 
       {error && (
         <p className="text-[11px] text-red-600 dark:text-red-400">

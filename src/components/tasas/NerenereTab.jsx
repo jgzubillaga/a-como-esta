@@ -2,6 +2,10 @@ import { useState } from "react";
 import { Copy, Check } from "lucide-react";
 import { fmtBs, fmtNum, fmtNumUpTo, fmtRate, parseAmount } from "./format";
 import { useCopy } from "./useCopy";
+import { withStamp } from "./share";
+import { sendQuotePdf } from "@/lib/quotePdf";
+import ShareWhatsAppButton from "./ShareWhatsAppButton";
+import SharePdfButton from "./SharePdfButton";
 
 export default function NerenereTab({ data }) {
   const [mode, setMode] = useState("hoy");
@@ -17,6 +21,29 @@ export default function NerenereTab({ data }) {
   const total = promedio != null ? promedio * amt : null;
   const totalDisplay = amt > 0 && total != null ? fmtBs(total) : null;
   const mananaUnavailable = mode === "manana" && (usdRate == null || eurRate == null);
+  const modeLabel = mode === "hoy" ? "hoy" : "próximo día hábil";
+
+  const shareText = totalDisplay
+    ? [
+        `Total a pagar (Ñereñere): ${totalDisplay}`,
+        `Promedio BCV ${modeLabel}: Bs. ${fmtRate(promedio)}`,
+        `Monto: $ ${fmtNumUpTo(amt, 2)}`,
+        "— ¿A cómo está?",
+      ].join("\n")
+    : "";
+
+  const pdfQuote = totalDisplay
+    ? {
+        currencyLabel: "Dólar + Euro (Ñereñere)",
+        rateLabel: `Promedio BCV ${modeLabel}`,
+        rateDisplay: `Bs. ${fmtRate(promedio)}`,
+        amountDisplay: `$ ${fmtNumUpTo(amt, 2)}`,
+        resultDisplay: totalDisplay,
+        formula: `(${fmtRate(usdRate)} + ${fmtRate(eurRate)}) ÷ 2 = Bs. ${fmtRate(
+          promedio
+        )} × $ ${fmtNumUpTo(amt, 2)}`,
+      }
+    : null;
 
   return (
     <div className="space-y-4">
@@ -121,6 +148,17 @@ export default function NerenereTab({ data }) {
                 )}
               </button>
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <ShareWhatsAppButton
+              text={shareText}
+              className="py-2.5 bg-card text-foreground border border-border hover:bg-secondary"
+            />
+            <SharePdfButton
+              disabled={!pdfQuote}
+              onSend={() => sendQuotePdf(withStamp(pdfQuote))}
+            />
           </div>
         </>
       )}

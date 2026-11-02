@@ -4,6 +4,9 @@ import semiBoldTtf from "@/assets/fonts/PlusJakartaSans-SemiBold.ttf";
 import boldTtf from "@/assets/fonts/PlusJakartaSans-Bold.ttf";
 
 const PDF_FONT = "PlusJakarta";
+const W = 210;
+const M = 18;
+const inner = W - M * 2;
 
 const APP_LOGO_URL =
   "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/b59fd7337_Gemini_Generated_Image_vdtfdrvdtfdrvdtf.jpg";
@@ -62,7 +65,7 @@ function loadPdfFonts() {
   return fontsPromise;
 }
 
-export async function buildQuotePdf(quote) {
+async function prepareDoc(title) {
   const [appLogo, caroraLogo, jgzLogo, fonts] = await Promise.all([
     ...[APP_LOGO_URL, CARORA_LOGO_URL, JGZ_LOGO_URL].map(loadLogo),
     loadPdfFonts(),
@@ -72,7 +75,7 @@ export async function buildQuotePdf(quote) {
   const [regularBase64, semiBoldBase64, boldBase64] = fonts;
 
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  doc.setProperties({ title: "Cotización — ¿A cómo está?" });
+  doc.setProperties({ title });
 
   doc.addFileToVFS("PlusJakartaSans-Regular.ttf", regularBase64);
   doc.addFont("PlusJakartaSans-Regular.ttf", PDF_FONT, "normal");
@@ -82,11 +85,10 @@ export async function buildQuotePdf(quote) {
   doc.addFont("PlusJakartaSans-Bold.ttf", PDF_FONT, "bold");
   doc.setFont(PDF_FONT, "normal");
 
-  const W = 210;
-  const M = 18;
-  const inner = W - M * 2;
+  return { doc, appLogo, caroraLogo, jgzLogo };
+}
 
-  // Encabezado
+function drawHeader(doc, appLogo, subtitle, dateLabel, timeLabel) {
   if (appLogo) doc.addImage(appLogo.dataUrl, "PNG", M, 15, 16, 16);
 
   const textX = appLogo ? M + 21 : M;
@@ -98,14 +100,66 @@ export async function buildQuotePdf(quote) {
   doc.setFont(PDF_FONT, "normal");
   doc.setFontSize(9);
   doc.setTextColor(...MUTED);
-  doc.text("Cotización de tasa de cambio", textX, 30);
+  doc.text(subtitle, textX, 30);
 
   doc.setFontSize(8);
-  doc.text(quote.dateLabel, W - M, 21, { align: "right" });
-  doc.text(quote.timeLabel, W - M, 26, { align: "right" });
+  doc.text(dateLabel, W - M, 21, { align: "right" });
+  doc.text(timeLabel, W - M, 26, { align: "right" });
 
   doc.setDrawColor(...BORDER);
   doc.line(M, 38, W - M, 38);
+}
+
+function drawFooter(doc, caroraLogo, jgzLogo) {
+  doc.setDrawColor(...BORDER);
+  doc.line(M, 250, W - M, 250);
+
+  const logos = [
+    caroraLogo && { ...caroraLogo, h: 13 },
+    jgzLogo && { ...jgzLogo, h: 11 },
+  ].filter(Boolean);
+
+  if (logos.length) {
+    const gap = 9;
+    const widths = logos.map((l) => l.h * l.ratio);
+    const total = widths.reduce((a, b) => a + b, 0) + gap * (logos.length - 1);
+    let x = (W - total) / 2;
+    logos.forEach((logo, i) => {
+      doc.addImage(logo.dataUrl, "PNG", x, 255 + (13 - logo.h) / 2, widths[i], logo.h);
+      x += widths[i] + gap;
+    });
+  }
+
+  doc.setFont(PDF_FONT, "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...MUTED);
+  doc.text("Hecho por Juan Gerardo Zubillaga", W / 2, 278, { align: "center" });
+}
+
+function drawDisclaimer(doc) {
+  doc.setFont(PDF_FONT, "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...MUTED);
+  doc.text(
+    "Documento informativo generado automáticamente. Las tasas pueden variar.",
+    W / 2,
+    168,
+    { align: "center" }
+  );
+}
+
+export async function buildQuotePdf(quote) {
+  const { doc, appLogo, caroraLogo, jgzLogo } = await prepareDoc(
+    "Cotización — ¿A cómo está?"
+  );
+
+  drawHeader(
+    doc,
+    appLogo,
+    "Cotización de tasa de cambio",
+    quote.dateLabel,
+    quote.timeLabel
+  );
 
   // Detalle
   doc.setFillColor(...PAPER);
@@ -155,55 +209,71 @@ export async function buildQuotePdf(quote) {
   doc.setTextColor(226, 240, 238);
   doc.text(quote.formula, M + 10, 146, { maxWidth: inner - 20 });
 
-  doc.setFontSize(8);
-  doc.setTextColor(...MUTED);
-  doc.text(
-    "Documento informativo generado automáticamente. Las tasas pueden variar.",
-    W / 2,
-    168,
-    { align: "center" }
-  );
-
-  // Pie con logos de marca
-  doc.setDrawColor(...BORDER);
-  doc.line(M, 250, W - M, 250);
-
-  const logos = [
-    caroraLogo && { ...caroraLogo, h: 13 },
-    jgzLogo && { ...jgzLogo, h: 11 },
-  ].filter(Boolean);
-
-  if (logos.length) {
-    const gap = 9;
-    const widths = logos.map((l) => l.h * l.ratio);
-    const total = widths.reduce((a, b) => a + b, 0) + gap * (logos.length - 1);
-    let x = (W - total) / 2;
-    logos.forEach((logo, i) => {
-      doc.addImage(logo.dataUrl, "PNG", x, 255 + (13 - logo.h) / 2, widths[i], logo.h);
-      x += widths[i] + gap;
-    });
-  }
-
-  doc.setFont(PDF_FONT, "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(...MUTED);
-  doc.text("Hecho por Juan Gerardo Zubillaga", W / 2, 278, { align: "center" });
+  drawDisclaimer(doc);
+  drawFooter(doc, caroraLogo, jgzLogo);
 
   return doc;
 }
 
-export async function sendQuotePdf(quote) {
-  const doc = await buildQuotePdf(quote);
-  const fileName = `Cotizacion-${quote.fileDate}.pdf`;
+export async function buildRatesPdf(rates) {
+  const { doc, appLogo, caroraLogo, jgzLogo } = await prepareDoc(
+    "Tasas del día — ¿A cómo está?"
+  );
+
+  drawHeader(doc, appLogo, "Cotizaciones del día", rates.dateLabel, rates.timeLabel);
+
+  const rows = rates.rows || [];
+  const cardH = rows.length * 17 + 8;
+
+  doc.setFillColor(...PAPER);
+  doc.setDrawColor(...BORDER);
+  doc.roundedRect(M, 46, inner, cardH, 3, 3, "FD");
+
+  let y = 58;
+  rows.forEach((row, i) => {
+    if (i > 0) {
+      doc.setDrawColor(...BORDER);
+      doc.line(M + 8, y - 9, W - M - 8, y - 9);
+    }
+
+    doc.setFont(PDF_FONT, "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(...INK);
+    doc.text(row.label, M + 8, y);
+
+    doc.setFontSize(12);
+    doc.text(row.value, W - M - 8, y, { align: "right" });
+
+    if (row.sub) {
+      doc.setFont(PDF_FONT, "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(...MUTED);
+      doc.text(row.sub, M + 8, y + 5);
+    }
+
+    y += 17;
+  });
+
+  if (rates.note) {
+    doc.setFont(PDF_FONT, "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(...MUTED);
+    doc.text(rates.note, M, 46 + cardH + 10);
+  }
+
+  drawDisclaimer(doc);
+  drawFooter(doc, caroraLogo, jgzLogo);
+
+  return doc;
+}
+
+async function shareDoc(doc, fileName, title) {
   const blob = doc.output("blob");
   const file = new File([blob], fileName, { type: "application/pdf" });
 
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({
-        files: [file],
-        title: "Cotización — ¿A cómo está?",
-      });
+      await navigator.share({ files: [file], title });
       return "shared";
     } catch (err) {
       if (err?.name === "AbortError") return "cancelled";
@@ -212,4 +282,18 @@ export async function sendQuotePdf(quote) {
 
   doc.save(fileName);
   return "fallback";
+}
+
+export async function sendQuotePdf(quote) {
+  const doc = await buildQuotePdf(quote);
+  return shareDoc(
+    doc,
+    `Cotizacion-${quote.fileDate}.pdf`,
+    "Cotización — ¿A cómo está?"
+  );
+}
+
+export async function sendRatesPdf(rates) {
+  const doc = await buildRatesPdf(rates);
+  return shareDoc(doc, `Tasas-${rates.fileDate}.pdf`, "Tasas del día — ¿A cómo está?");
 }

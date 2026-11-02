@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { ArrowLeftRight, Copy, Check, MessageCircle } from "lucide-react";
+import { ArrowLeftRight, Copy, Check } from "lucide-react";
 import { fmtBs, fmtNum, fmtRate, parseAmount } from "./format";
 import { useCopy } from "./useCopy";
-import SendQuoteButton from "./SendQuoteButton";
+import { withStamp } from "./share";
+import { sendQuotePdf } from "@/lib/quotePdf";
+import ShareWhatsAppButton from "./ShareWhatsAppButton";
+import SharePdfButton from "./SharePdfButton";
 
 export default function CalculadoraTab({ data }) {
   const [moneda, setMoneda] = useState("usd");
@@ -44,11 +47,21 @@ export default function CalculadoraTab({ data }) {
       : `${fmtNum(amt)} Bs. ÷ Bs. ${fmtRate(rateValue)} = ${symbol} ${fmtNum(result)}`
     : null;
 
-  const handleShare = () => {
-    if (!resultDisplay) return;
-    const text = `${resultDisplay} · Tasa ${rateLabel}: Bs. ${fmtRate(rateValue)} — ¿A cómo está?`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-  };
+  const shareText = resultDisplay
+    ? `${resultDisplay} · Tasa ${rateLabel}: Bs. ${fmtRate(rateValue)} — ¿A cómo está?`
+    : "";
+
+  const pdfQuote = resultDisplay
+    ? {
+        currencyLabel: moneda === "usd" ? "Dólar ($)" : "Euro (€)",
+        rateLabel,
+        rateDisplay: `Bs. ${fmtRate(rateValue)}`,
+        amountDisplay:
+          direction === "toBs" ? `${fmtNum(amt)} ${symbol}` : `Bs. ${fmtNum(amt)}`,
+        resultDisplay,
+        formula,
+      }
+    : null;
 
   return (
     <div className="space-y-4">
@@ -157,27 +170,13 @@ export default function CalculadoraTab({ data }) {
                 <><Copy className="w-3.5 h-3.5" /> Copiar</>
               )}
             </button>
-            <button
-              onClick={handleShare}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-secondary text-foreground text-xs font-medium hover:bg-secondary/80 transition-colors"
-            >
-              <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
-            </button>
+            <ShareWhatsAppButton
+              text={shareText}
+              className="flex-1 py-2 bg-secondary text-foreground hover:bg-secondary/80"
+            />
           </div>
           <div className="mt-2">
-            <SendQuoteButton
-              quote={{
-                currencyLabel: moneda === "usd" ? "Dólar ($)" : "Euro (€)",
-                rateLabel,
-                rateDisplay: `Bs. ${fmtRate(rateValue)}`,
-                amountDisplay:
-                  direction === "toBs"
-                    ? `${fmtNum(amt)} ${symbol}`
-                    : `Bs. ${fmtNum(amt)}`,
-                resultDisplay,
-                formula,
-              }}
-            />
+            <SharePdfButton onSend={() => sendQuotePdf(withStamp(pdfQuote))} />
           </div>
         </div>
       )}

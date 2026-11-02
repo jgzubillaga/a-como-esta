@@ -1,23 +1,21 @@
 import { useState } from "react";
 import { FileText, Loader2 } from "lucide-react";
-import { sendQuotePdf } from "@/lib/quotePdf";
-import { fmtTime, todayLabel } from "./format";
 
-export default function SendQuoteButton({ quote }) {
+export default function SharePdfButton({
+  onSend,
+  label = "Compartir PDF",
+  className = "",
+  disabled = false,
+}) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 
   const handleSend = async () => {
+    if (disabled || busy) return;
     setNote("");
     setBusy(true);
-    const now = new Date();
     try {
-      const result = await sendQuotePdf({
-        ...quote,
-        dateLabel: `${todayLabel()} de ${now.getFullYear()}`,
-        timeLabel: fmtTime(now.toISOString()),
-        fileDate: now.toISOString().slice(0, 10),
-      });
+      const result = await onSend();
       if (result === "fallback") {
         setNote("Descargamos el PDF: adjúntalo en el chat de WhatsApp.");
       }
@@ -27,10 +25,10 @@ export default function SendQuoteButton({ quote }) {
   };
 
   return (
-    <div>
+    <div className={className}>
       <button
         onClick={handleSend}
-        disabled={busy}
+        disabled={busy || disabled}
         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-60"
       >
         {busy ? (
@@ -38,7 +36,7 @@ export default function SendQuoteButton({ quote }) {
         ) : (
           <FileText className="w-4 h-4" />
         )}
-        {busy ? "Generando PDF…" : "Compartir PDF"}
+        {busy ? "Generando PDF…" : label}
       </button>
       {note && (
         <p className="text-[10px] text-muted-foreground text-center mt-1.5">{note}</p>
