@@ -9,7 +9,7 @@ const CARORA_LOGO_URL =
 
 export default function Footer() {
   return (
-    <footer className="mt-4 pt-3 border-t border-border flex flex-col items-center gap-2">
+    <footer className="mt-2 pt-1.5 border-t border-border flex flex-col items-center gap-1">
       <div className="flex items-center gap-2">
         <div className="h-4 w-4 rounded-md overflow-hidden dark:bg-white/90">
           <Image

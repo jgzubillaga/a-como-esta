@@ -18,7 +18,7 @@ function BcvCard({ title, d }) {
   const stale = d?.bcvStale;
 
   return (
-    <div className="bg-card rounded-xl p-3 border border-border">
+    <div className="bg-card rounded-xl px-3 py-2 border border-border">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <RateLogo type="bcv" className="h-6 w-6" />
@@ -44,7 +44,7 @@ function BinanceCard({ d }) {
   const value = rate?.median;
   const stale = rate?.stale;
   return (
-    <div className="bg-card rounded-xl p-3 border border-border">
+    <div className="bg-card rounded-xl px-3 py-2 border border-border">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <RateLogo type="binance" className="h-6 w-6" />
@@ -65,7 +65,7 @@ function BinanceCard({ d }) {
       </div>
 
       {rate?.buy != null && rate?.sell != null && (
-        <div className="flex items-center justify-between mt-2 pt-2 border-t border-border">
+        <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-border">
           <span className="text-[10px] text-muted-foreground">Compra</span>
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold tabular-nums text-figure">
@@ -87,7 +87,7 @@ function BcvMananaCard({ title, d }) {
   const fecha = d?.proximaFecha;
 
   return (
-    <div className="bg-secondary/40 rounded-xl p-3 border border-border">
+    <div className="bg-secondary/40 rounded-xl px-3 py-2 border border-border">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <CalendarClock className="w-5 h-5 text-muted-foreground shrink-0" />
@@ -115,7 +115,7 @@ function BcvMananaCard({ title, d }) {
 
 export default function TasasTab({ data, loading, error, updatedTime, onRefresh }) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <BcvCard title="Dólar oficial BCV — Vigente" d={data?.usd} />
       <BcvMananaCard title="Dólar BCV — Próximo día hábil" d={data?.usd} />
       <BcvCard title="Euro oficial BCV — Vigente" d={data?.eur} />
@@ -123,7 +123,7 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
       <BinanceCard d={data?.usd} />
 
       {data?.usd?.brecha != null && (
-        <div className="bg-secondary/50 rounded-lg px-3 py-1.5 flex items-center justify-between">
+        <div className="bg-secondary/50 rounded-lg px-3 py-1 flex items-center justify-between">
           <span className="text-[11px] text-muted-foreground">Brecha BCV vs Binance</span>
           <span className="text-xs font-bold tabular-nums text-figure">
             {data.usd.brecha.toFixed(2)}%
@@ -131,7 +131,7 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
         </div>
       )}
 
-      <div className="flex items-center justify-between pt-1">
+      <div className="flex items-center justify-between pt-0.5">
         <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">{updatedTime}</span>
         <button
           onClick={onRefresh}
