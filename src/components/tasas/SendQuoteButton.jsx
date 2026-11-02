@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send, Loader2 } from "lucide-react";
+import { FileText, Loader2 } from "lucide-react";
 import { sendQuotePdf } from "@/lib/quotePdf";
 import { fmtTime, todayLabel } from "./format";
 
@@ -17,7 +17,6 @@ export default function SendQuoteButton({ quote }) {
         dateLabel: `${todayLabel()} de ${now.getFullYear()}`,
         timeLabel: fmtTime(now.toISOString()),
         fileDate: now.toISOString().slice(0, 10),
-        shareText: `${quote.resultDisplay} · Tasa ${quote.rateLabel}: ${quote.rateDisplay} — ¿A cómo está?`,
       });
       if (result === "fallback") {
         setNote("Descargamos el PDF: adjúntalo en el chat de WhatsApp.");
@@ -37,9 +36,9 @@ export default function SendQuoteButton({ quote }) {
         {busy ? (
           <Loader2 className="w-4 h-4 animate-spin" />
         ) : (
-          <Send className="w-4 h-4" />
+          <FileText className="w-4 h-4" />
         )}
-        {busy ? "Generando PDF…" : "Enviar cotización por WhatsApp"}
+        {busy ? "Generando PDF…" : "Compartir PDF"}
       </button>
       {note && (
         <p className="text-[10px] text-muted-foreground text-center mt-1.5">{note}</p>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeftRight, Copy, Check, Share2 } from "lucide-react";
+import { ArrowLeftRight, Copy, Check, MessageCircle } from "lucide-react";
 import { fmtBs, fmtNum, fmtRate, parseAmount } from "./format";
 import { useCopy } from "./useCopy";
 import SendQuoteButton from "./SendQuoteButton";
@@ -44,14 +44,10 @@ export default function CalculadoraTab({ data }) {
       : `${fmtNum(amt)} Bs. ÷ Bs. ${fmtRate(rateValue)} = ${symbol} ${fmtNum(result)}`
     : null;
 
-  const handleShare = async () => {
+  const handleShare = () => {
     if (!resultDisplay) return;
-    const text = `${resultDisplay} (tasa ${rateLabel}: ${fmtNum(rateValue)} Bs.) — ¿A cómo está?`;
-    if (navigator.share) {
-      try { await navigator.share({ title: "¿A cómo está?", text }); } catch {}
-    } else {
-      copy(text);
-    }
+    const text = `${resultDisplay} · Tasa ${rateLabel}: Bs. ${fmtRate(rateValue)} — ¿A cómo está?`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   };
 
   return (
@@ -165,7 +161,7 @@ export default function CalculadoraTab({ data }) {
               onClick={handleShare}
               className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-secondary text-foreground text-xs font-medium hover:bg-secondary/80 transition-colors"
             >
-              <Share2 className="w-3.5 h-3.5" /> Compartir
+              <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
             </button>
           </div>
           <div className="mt-2">

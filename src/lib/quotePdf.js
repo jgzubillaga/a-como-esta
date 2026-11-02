@@ -161,7 +161,6 @@ export async function sendQuotePdf(quote) {
       await navigator.share({
         files: [file],
         title: "Cotización — ¿A cómo está?",
-        text: quote.shareText,
       });
       return "shared";
     } catch (err) {
@@ -170,9 +169,5 @@ export async function sendQuotePdf(quote) {
   }
 
   doc.save(fileName);
-  window.open(
-    `https://wa.me/?text=${encodeURIComponent(quote.shareText)}`,
-    "_blank"
-  );
   return "fallback";
 }
