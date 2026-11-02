@@ -1,4 +1,9 @@
 import { jsPDF } from "jspdf";
+import regularTtf from "@/assets/fonts/PlusJakartaSans-Regular.ttf";
+import semiBoldTtf from "@/assets/fonts/PlusJakartaSans-SemiBold.ttf";
+import boldTtf from "@/assets/fonts/PlusJakartaSans-Bold.ttf";
+
+const PDF_FONT = "PlusJakarta";
 
 const APP_LOGO_URL =
   "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/b59fd7337_Gemini_Generated_Image_vdtfdrvdtfdrvdtf.jpg";
@@ -32,13 +37,50 @@ async function loadLogo(url) {
   }
 }
 
+function toBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+let fontsPromise = null;
+
+function loadPdfFonts() {
+  if (!fontsPromise) {
+    fontsPromise = Promise.all(
+      [regularTtf, semiBoldTtf, boldTtf].map(async (url) => {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("No se pudo cargar la fuente del PDF");
+        return toBase64(await res.arrayBuffer());
+      })
+    );
+  }
+  return fontsPromise;
+}
+
 export async function buildQuotePdf(quote) {
-  const [appLogo, caroraLogo, jgzLogo] = await Promise.all(
-    [APP_LOGO_URL, CARORA_LOGO_URL, JGZ_LOGO_URL].map(loadLogo)
-  );
+  const [appLogo, caroraLogo, jgzLogo, fonts] = await Promise.all([
+    ...[APP_LOGO_URL, CARORA_LOGO_URL, JGZ_LOGO_URL].map(loadLogo),
+    loadPdfFonts(),
+    document.fonts?.ready,
+  ]);
+
+  const [regularBase64, semiBoldBase64, boldBase64] = fonts;
 
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   doc.setProperties({ title: "Cotización — ¿A cómo está?" });
+
+  doc.addFileToVFS("PlusJakartaSans-Regular.ttf", regularBase64);
+  doc.addFont("PlusJakartaSans-Regular.ttf", PDF_FONT, "normal");
+  doc.addFileToVFS("PlusJakartaSans-SemiBold.ttf", semiBoldBase64);
+  doc.addFont("PlusJakartaSans-SemiBold.ttf", PDF_FONT, "normal", "600");
+  doc.addFileToVFS("PlusJakartaSans-Bold.ttf", boldBase64);
+  doc.addFont("PlusJakartaSans-Bold.ttf", PDF_FONT, "bold");
+  doc.setFont(PDF_FONT, "normal");
 
   const W = 210;
   const M = 18;
@@ -48,12 +90,12 @@ export async function buildQuotePdf(quote) {
   if (appLogo) doc.addImage(appLogo.dataUrl, "PNG", M, 15, 16, 16);
 
   const textX = appLogo ? M + 21 : M;
-  doc.setFont("helvetica", "bold");
+  doc.setFont(PDF_FONT, "bold");
   doc.setFontSize(19);
   doc.setTextColor(17, 17, 17);
   doc.text("¿A cómo está?", textX, 24);
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont(PDF_FONT, "normal");
   doc.setFontSize(9);
   doc.setTextColor(...MUTED);
   doc.text("Cotización de tasa de cambio", textX, 30);
@@ -78,12 +120,12 @@ export async function buildQuotePdf(quote) {
 
   let rowY = 59;
   for (const [label, value] of rows) {
-    doc.setFont("helvetica", "normal");
+    doc.setFont(PDF_FONT, "normal");
     doc.setFontSize(9);
     doc.setTextColor(...MUTED);
     doc.text(label, M + 8, rowY);
 
-    doc.setFont("helvetica", "bold");
+    doc.setFont(PDF_FONT, "bold");
     doc.setFontSize(11);
     doc.setTextColor(...INK);
     doc.text(value, W - M - 8, rowY, { align: "right" });
@@ -94,13 +136,13 @@ export async function buildQuotePdf(quote) {
   doc.setFillColor(...TEAL);
   doc.roundedRect(M, 108, inner, 46, 4, 4, "F");
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont(PDF_FONT, "normal");
   doc.setFontSize(8);
   doc.setTextColor(255, 255, 255);
   doc.text("RESULTADO", M + 10, 119);
 
   let size = 26;
-  doc.setFont("helvetica", "bold");
+  doc.setFont(PDF_FONT, "bold");
   doc.setFontSize(size);
   while (doc.getTextWidth(quote.resultDisplay) > inner - 20 && size > 12) {
     size -= 2;
@@ -108,7 +150,7 @@ export async function buildQuotePdf(quote) {
   }
   doc.text(quote.resultDisplay, M + 10, 133);
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont(PDF_FONT, "normal");
   doc.setFontSize(9);
   doc.setTextColor(226, 240, 238);
   doc.text(quote.formula, M + 10, 146, { maxWidth: inner - 20 });
@@ -142,7 +184,7 @@ export async function buildQuotePdf(quote) {
     });
   }
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont(PDF_FONT, "normal");
   doc.setFontSize(8);
   doc.setTextColor(...MUTED);
   doc.text("Hecho por Juan Gerardo Zubillaga", W / 2, 278, { align: "center" });
