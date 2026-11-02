@@ -143,11 +143,6 @@ function drawFooter(doc, caroraLogo, jgzLogo) {
       x += widths[i] + gap;
     });
   }
-
-  doc.setFont(PDF_FONT, "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(...MUTED);
-  doc.text("Hecho por Juan Gerardo Zubillaga", W / 2, 278, { align: "center" });
 }
 
 function drawDisclaimer(doc) {
