@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Copy, Check } from "lucide-react";
 import { fmtNum, fmtNumUpTo, parseAmount } from "./format";
 import { useCopy } from "./useCopy";
+import ShareWhatsAppButton from "./ShareWhatsAppButton";
 
 const CURRENCIES = [
   { id: "usd", symbol: "$", label: "$" },
@@ -20,6 +21,13 @@ export default function MontoCalculator() {
   const unitPrice = parseAmount(price);
   const total = quantity > 0 && unitPrice > 0 ? quantity * unitPrice : null;
   const totalDisplay = total != null ? `${cur.symbol} ${fmtNum(total)}` : null;
+  const shareText = totalDisplay
+    ? [
+        `Total: ${totalDisplay}`,
+        `${fmtNumUpTo(quantity, 4)} × ${cur.symbol} ${fmtNum(unitPrice)}`,
+        "— ¿A cómo está?",
+      ].join("\n")
+    : "";
 
   return (
     <div className="bg-card rounded-2xl border border-border p-5">
@@ -99,6 +107,13 @@ export default function MontoCalculator() {
           {fmtNumUpTo(quantity, 4)} × {cur.symbol} {fmtNum(unitPrice)} = {totalDisplay}
         </div>
       )}
+
+      <div className="mt-2">
+        <ShareWhatsAppButton
+          text={shareText}
+          className="w-full py-2 bg-secondary text-foreground border border-border hover:bg-secondary/80"
+        />
+      </div>
     </div>
   );
 }
