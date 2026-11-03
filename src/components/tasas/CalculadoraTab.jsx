@@ -6,6 +6,7 @@ import { withStamp } from "./share";
 import { sendQuotePdf } from "@/lib/quotePdf";
 import ShareWhatsAppButton from "./ShareWhatsAppButton";
 import SharePdfButton from "./SharePdfButton";
+import MontoCalculator from "./MontoCalculator";
 
 export default function CalculadoraTab({ data }) {
   const [moneda, setMoneda] = useState("usd");
@@ -180,6 +181,8 @@ export default function CalculadoraTab({ data }) {
           </div>
         </div>
       )}
+
+      <MontoCalculator />
     </div>
   );
 }
