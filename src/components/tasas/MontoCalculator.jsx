@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { ArrowLeftRight, Copy, Check } from "lucide-react";
-import { fmtBs, fmtNum, fmtNumUpTo, parseAmount } from "./format";
+import { fmtBs, fmtNum, fmtNumUpTo, fmtRate, parseAmount } from "./format";
 import { useCopy } from "./useCopy";
+import { withStamp } from "./share";
+import { sendQuotePdf } from "@/lib/quotePdf";
 import ShareWhatsAppButton from "./ShareWhatsAppButton";
+import SharePdfButton from "./SharePdfButton";
 
 const CURRENCIES = [
   { id: "usd", symbol: "$", label: "$ Dólar" },
@@ -62,6 +65,25 @@ export default function MontoCalculator() {
         "— ¿A cómo está?",
       ].join("\n")
     : "";
+
+  const pdfQuote = resultDisplay
+    ? {
+        currencyLabel:
+          direction === "toBs"
+            ? currency === "usd"
+              ? "Dólar ($)"
+              : "Euro (€)"
+            : `Bolívares (Bs.) a ${cur.symbol}`,
+        rateLabel: "Tasa negociada",
+        rateDisplay: `Bs. ${fmtRate(rateValue)}`,
+        amountDisplay:
+          direction === "toBs"
+            ? `${fmtNumUpTo(amt, 4)} ${cur.symbol}`
+            : `Bs. ${fmtNumUpTo(amt, 4)}`,
+        resultDisplay,
+        formula,
+      }
+    : null;
 
   return (
     <div className="bg-card rounded-2xl border border-border p-5">
@@ -179,10 +201,14 @@ export default function MontoCalculator() {
         </div>
       )}
 
-      <div className="mt-2">
+      <div className="grid grid-cols-2 gap-2 mt-2">
         <ShareWhatsAppButton
           text={shareText}
-          className="w-full py-2 bg-secondary text-foreground border border-border hover:bg-secondary/80"
+          className="py-2 bg-secondary text-foreground border border-border hover:bg-secondary/80"
+        />
+        <SharePdfButton
+          disabled={!pdfQuote}
+          onSend={() => sendQuotePdf(withStamp(pdfQuote))}
         />
       </div>
     </div>
