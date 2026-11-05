@@ -3,7 +3,7 @@ import { fmtNum, fmtPct } from "./format";
 const MONTHS_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
 const SERIES = [
-  { key: "bcv", label: "BCV", color: "#0f766e" },
+  { key: "bcv", label: "BCV", color: "#6B7239" },
   { key: "paralelo", label: "Paralela", color: "#6366f1" },
   { key: "binance", label: "Binance", color: "#f59e0b" },
 ];

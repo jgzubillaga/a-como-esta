@@ -115,6 +115,64 @@ export function fmtRate(value) {
   }).format(value);
 }
 
+// Convierte un monto ya formateado (1.234.567,5) a número real.
+export function parseFormattedAmount(display) {
+  const s = String(display ?? "")
+    .replace(/[^\d,]/g, "")
+    .replace(",", ".");
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+
+// Formatea mientras se escribe: puntos de miles, coma decimal, máximo 2 decimales.
+// Devuelve el texto y la posición del cursor para que no salte al escribir.
+export function formatAmountTyping(raw, caret) {
+  const input = String(raw ?? "");
+  const pos = caret == null ? input.length : Math.max(0, Math.min(caret, input.length));
+  const before = input.slice(0, pos);
+  const digitsBefore = (before.match(/\d/g) || []).length;
+  const commaBefore = before.includes(",");
+  const decBefore = commaBefore ? (before.split(",")[1] || "").replace(/\D/g, "").length : 0;
+
+  let s = input.replace(/[^\d,]/g, "");
+  const firstComma = s.indexOf(",");
+  if (firstComma !== -1) {
+    s = s.slice(0, firstComma + 1) + s.slice(firstComma + 1).replace(/,/g, "");
+  }
+  const parts = s.split(",");
+  let intRaw = parts[0].replace(/\D/g, "");
+  const hasDecimal = parts.length > 1;
+  const decimals = hasDecimal ? parts[1].replace(/\D/g, "").slice(0, 2) : "";
+
+  intRaw = intRaw.replace(/^0+(?=\d)/, "");
+  if (!intRaw && !hasDecimal) return { value: "", caret: 0 };
+
+  const intFmt = intRaw.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const value = hasDecimal ? `${intFmt || "0"},${decimals}` : intFmt;
+
+  let newCaret;
+  if (commaBefore) {
+    const ci = value.indexOf(",");
+    newCaret = ci === -1 ? value.length : ci + 1 + Math.min(decBefore, decimals.length);
+  } else if (digitsBefore === 0) {
+    newCaret = 0;
+  } else {
+    let seen = 0;
+    newCaret = value.length;
+    for (let i = 0; i < value.length; i++) {
+      if (/\d/.test(value[i])) {
+        seen++;
+        if (seen === digitsBefore) {
+          newCaret = i + 1;
+          break;
+        }
+      }
+    }
+  }
+
+  return { value, caret: newCaret };
+}
+
 export function formatAmountInput(raw) {
   const s = String(raw).trim();
   if (!s) return "";

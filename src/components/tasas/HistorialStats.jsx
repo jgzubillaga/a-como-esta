@@ -1,7 +1,7 @@
 import { fmtNum, fmtPct } from "./format";
 
 const SERIES = [
-  { key: "bcv", label: "Dólar BCV", color: "#0f766e" },
+  { key: "bcv", label: "Dólar BCV", color: "#6B7239" },
   { key: "paralelo", label: "Paralela", color: "#6366f1" },
   { key: "binance", label: "Binance", color: "#f59e0b" },
 ];

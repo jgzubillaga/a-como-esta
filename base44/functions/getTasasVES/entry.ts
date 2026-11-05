@@ -43,6 +43,20 @@ function resolver(historico: any[]) {
   return { vigente, proxima };
 }
 
+// El euro BCV siempre cotiza por encima del dólar (paridad ~1,05–1,30).
+// La fuente a veces entrega el euro sin el separador de miles
+// ("1.006,00" → 1.006), así que lo reconstruimos cuando cae muy por debajo.
+function sanearEur(value: number | null | undefined, usdRef: number | null | undefined): number | null {
+  if (value == null || !isFinite(value) || value <= 0) return null;
+  if (!usdRef || !isFinite(usdRef) || usdRef <= 0) return value;
+  if (value >= usdRef * 0.9) return value;
+  for (const factor of [100, 1000, 10000]) {
+    const candidato = value * factor;
+    if (candidato >= usdRef * 0.95 && candidato <= usdRef * 2.5) return candidato;
+  }
+  return value;
+}
+
 function median(nums: number[]): number {
   if (nums.length === 0) return 0;
   const sorted = [...nums].sort((a, b) => a - b);
@@ -141,21 +155,26 @@ export default async function(req: Request): Promise<Response> {
         eurList.find((x: any) => /paralelo|yadio/i.test(x.fuente || '')) ||
         eurList[1] || eurList[0];
       const eurResuelto = resolver(eurHist);
-      const eurVigente = eurResuelto.vigente.promedio ?? eurResuelto.vigente.venta;
+      const usdRef = bcvUsd?.vigente ?? null;
+      const eurVigente = sanearEur(eurResuelto.vigente.promedio ?? eurResuelto.vigente.venta, usdRef);
+      const eurProxima = eurResuelto.proxima
+        ? sanearEur(eurResuelto.proxima.promedio ?? eurResuelto.proxima.venta, usdRef)
+        : null;
       paraleloEur = eurParalelo.promedio ?? eurParalelo.venta;
       bcvEur = {
         vigente: eurVigente,
         vigenteFecha: eurResuelto.vigente.fecha,
-        proxima: eurResuelto.proxima ? eurResuelto.proxima.promedio ?? eurResuelto.proxima.venta : null,
+        proxima: eurProxima,
         proximaFecha: eurResuelto.proxima?.fecha || null,
         fuente: 'BCV (dolarapi.com)',
         actualizado: now,
         stale: false,
       };
-      storeSnapshot(base44, 'bcv', 'eur', 'vigente', eurVigente, normFecha(eurResuelto.vigente.fecha), now);
-      if (eurResuelto.proxima) {
-        storeSnapshot(base44, 'bcv', 'eur', 'proxima',
-          eurResuelto.proxima.promedio ?? eurResuelto.proxima.venta,
+      if (eurVigente != null) {
+        storeSnapshot(base44, 'bcv', 'eur', 'vigente', eurVigente, normFecha(eurResuelto.vigente.fecha), now);
+      }
+      if (eurResuelto.proxima && eurProxima != null) {
+        storeSnapshot(base44, 'bcv', 'eur', 'proxima', eurProxima,
           normFecha(eurResuelto.proxima.fecha), now);
       }
       storeSnapshot(base44, 'paralelo', 'eur', 'paralelo', paraleloEur, today, now);
@@ -165,7 +184,15 @@ export default async function(req: Request): Promise<Response> {
     if (bcvStale) {
       const cached = await loadCachedBcv(base44);
       if (cached.usd) bcvUsd = { ...cached.usd, stale: true };
-      if (cached.eur) bcvEur = { ...cached.eur, stale: true };
+      if (cached.eur) {
+        const usdRef = cached.usd?.vigente ?? bcvUsd?.vigente ?? null;
+        bcvEur = {
+          ...cached.eur,
+          vigente: sanearEur(cached.eur.vigente, usdRef),
+          proxima: sanearEur(cached.eur.proxima, usdRef),
+          stale: true,
+        };
+      }
       if (cached.paraleloUsd != null) paraleloUsd = cached.paraleloUsd;
       if (cached.paraleloEur != null) paraleloEur = cached.paraleloEur;
     }

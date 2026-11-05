@@ -5,7 +5,7 @@ import {
 import { fmtNum } from "./format";
 
 const COLORS = {
-  BCV: "#0f766e",
+  BCV: "#6B7239",
   Paralela: "#6366f1",
   Binance: "#f59e0b",
 };

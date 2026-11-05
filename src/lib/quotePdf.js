@@ -16,11 +16,12 @@ const CARORA_LOGO_URL =
 const JGZ_LOGO_URL =
   "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/fd74ab23c_JGZ_LOGO__500_x_500_px_-removebg-preview.ico";
 
-const TEAL = [15, 118, 110];
-const INK = [66, 70, 50];
-const MUTED = [128, 128, 122];
-const BORDER = [229, 229, 224];
-const PAPER = [250, 250, 247];
+const TEAL = [61, 66, 32];
+const BUTTER = [243, 231, 179];
+const INK = [61, 66, 32];
+const MUTED = [128, 128, 116];
+const BORDER = [229, 222, 195];
+const PAPER = [250, 246, 233];
 
 async function loadLogo(url, maxPx = 220) {
   try {
@@ -225,7 +226,7 @@ export async function buildQuotePdf(quote) {
 
   doc.setFont(PDF_FONT, "normal");
   doc.setFontSize(9);
-  doc.setTextColor(226, 240, 238);
+  doc.setTextColor(...BUTTER);
   doc.text(quote.formula, M + 10, 146, { maxWidth: inner - 20 });
 
   drawDisclaimer(doc);

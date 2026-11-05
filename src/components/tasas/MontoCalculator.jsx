@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { ArrowLeftRight, Copy, Check } from "lucide-react";
-import { fmtBs, fmtNum, fmtNumUpTo, fmtRate, parseAmount } from "./format";
+import {
+  fmtBs,
+  fmtNum,
+  fmtNumUpTo,
+  fmtRate,
+  parseAmount,
+  parseFormattedAmount,
+} from "./format";
+import { useAmountInput } from "./useAmountInput";
 import { useCopy } from "./useCopy";
 import { withStamp } from "./share";
 import { sendQuotePdf } from "@/lib/quotePdf";
@@ -30,9 +38,10 @@ export default function MontoCalculator() {
   const [amount, setAmount] = useState("");
   const [rate, setRate] = useState("");
   const { copied, copy } = useCopy();
+  const amountInput = useAmountInput(setAmount);
 
   const cur = CURRENCIES.find((c) => c.id === currency) || CURRENCIES[0];
-  const amt = parseInput(amount);
+  const amt = parseFormattedAmount(amount);
   const rateValue = parseInput(rate);
 
   const result =
@@ -147,10 +156,12 @@ export default function MontoCalculator() {
               {amountSymbol}
             </span>
             <input
+              ref={amountInput.ref}
               type="text"
               inputMode="decimal"
+              autoComplete="off"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={amountInput.onChange}
               placeholder="0,00"
               className="w-full text-right bg-secondary/40 border border-border rounded-lg pl-10 pr-3 py-2 text-base font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
             />
@@ -186,7 +197,7 @@ export default function MontoCalculator() {
               className="p-2 rounded-lg text-muted-foreground hover:text-primary transition-colors disabled:opacity-30 shrink-0"
             >
               {copied === resultDisplay ? (
-                <Check className="w-4 h-4 text-green-600 dark:text-green-400" />
+                <Check className="w-4 h-4 text-primary" />
               ) : (
                 <Copy className="w-4 h-4" />
               )}

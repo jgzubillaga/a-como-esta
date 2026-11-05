@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowLeftRight, Copy, Check } from "lucide-react";
-import { fmtBs, fmtNum, fmtRate, parseAmount } from "./format";
+import { fmtBs, fmtNum, fmtRate, parseFormattedAmount } from "./format";
+import { useAmountInput } from "./useAmountInput";
 import { useCopy } from "./useCopy";
 import { withStamp } from "./share";
 import { sendQuotePdf } from "@/lib/quotePdf";
@@ -14,9 +15,10 @@ export default function CalculadoraTab({ data }) {
   const [amount, setAmount] = useState("");
   const [direction, setDirection] = useState("toBs");
   const { copied, copy } = useCopy();
+  const amountInput = useAmountInput(setAmount);
 
   const rates = data?.[moneda];
-  const amt = parseAmount(amount);
+  const amt = parseFormattedAmount(amount);
   const symbol = moneda === "usd" ? "$" : "€";
 
   const rateValue = rateSource === "bcv"
@@ -128,10 +130,12 @@ export default function CalculadoraTab({ data }) {
           {direction === "toBs" ? symbol : "Bs."}
         </span>
         <input
+          ref={amountInput.ref}
           type="text"
           inputMode="decimal"
+          autoComplete="off"
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={amountInput.onChange}
           placeholder="0,00"
           className="w-full bg-card border border-border rounded-xl pl-10 pr-12 py-4 text-xl font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
         />
@@ -166,7 +170,7 @@ export default function CalculadoraTab({ data }) {
               className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-secondary text-foreground text-xs font-medium hover:bg-secondary/80 transition-colors"
             >
               {copied === resultDisplay ? (
-                <><Check className="w-3.5 h-3.5 text-green-600 dark:text-green-400" /> Copiado</>
+                <><Check className="w-3.5 h-3.5 text-primary" /> Copiado</>
               ) : (
                 <><Copy className="w-3.5 h-3.5" /> Copiar</>
               )}
