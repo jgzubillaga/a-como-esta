@@ -16,12 +16,14 @@ const CARORA_LOGO_URL =
 const JGZ_LOGO_URL =
   "https://media.base44.com/images/public/6ac0fc28989c2134a557b9fd/fd74ab23c_JGZ_LOGO__500_x_500_px_-removebg-preview.ico";
 
-const TEAL = [61, 66, 32];
-const BUTTER = [243, 231, 179];
-const INK = [61, 66, 32];
-const MUTED = [128, 128, 116];
-const BORDER = [229, 222, 195];
-const PAPER = [250, 246, 233];
+// Identidad cromática: esmeralda, mantequilla, marfil, cacao y borgoña
+const EMERALD = [15, 118, 110];
+const MARFIL = [245, 240, 232];
+const INK = [41, 40, 32];
+const HEADING = [80, 55, 37];
+const MUTED = [119, 115, 106];
+const BORDER = [230, 210, 168];
+const PAPER = [245, 240, 232];
 
 async function loadLogo(url, maxPx = 220) {
   try {
@@ -110,7 +112,7 @@ function drawHeader(doc, appLogo, subtitle, dateLabel, timeLabel) {
   const textX = appLogo ? M + 21 : M;
   doc.setFont(PDF_FONT, "bold");
   doc.setFontSize(19);
-  doc.setTextColor(17, 17, 17);
+  doc.setTextColor(...HEADING);
   doc.text("¿A cómo está?", textX, 24);
 
   doc.setFont(PDF_FONT, "normal");
@@ -207,7 +209,7 @@ export async function buildQuotePdf(quote) {
   }
 
   // Resultado
-  doc.setFillColor(...TEAL);
+  doc.setFillColor(...EMERALD);
   doc.roundedRect(M, 108, inner, 46, 4, 4, "F");
 
   doc.setFont(PDF_FONT, "normal");
@@ -226,7 +228,7 @@ export async function buildQuotePdf(quote) {
 
   doc.setFont(PDF_FONT, "normal");
   doc.setFontSize(9);
-  doc.setTextColor(...BUTTER);
+  doc.setTextColor(...MARFIL);
   doc.text(quote.formula, M + 10, 146, { maxWidth: inner - 20 });
 
   drawDisclaimer(doc);

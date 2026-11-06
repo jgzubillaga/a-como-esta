@@ -3,9 +3,9 @@ import { fmtNum, fmtPct } from "./format";
 const MONTHS_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
 const SERIES = [
-  { key: "bcv", label: "BCV", color: "#6B7239" },
-  { key: "paralelo", label: "Paralela", color: "#6366f1" },
-  { key: "binance", label: "Binance", color: "#f59e0b" },
+  { key: "bcv", label: "BCV", color: "hsl(var(--chart-bcv))" },
+  { key: "paralelo", label: "Paralela", color: "hsl(var(--chart-paralelo))" },
+  { key: "binance", label: "Binance", color: "hsl(var(--chart-binance))" },
 ];
 
 function fmtMonth(monthStr) {

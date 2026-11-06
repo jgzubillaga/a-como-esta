@@ -14,6 +14,10 @@ module.exports = {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			figure: 'hsl(var(--figure))',
+  			heading: 'hsl(var(--heading))',
+  			info: 'hsl(var(--info))',
+  			highlight: 'hsl(var(--highlight))',
+  			alert: 'hsl(var(--alert))',
   			card: {
   				DEFAULT: 'hsl(var(--card))',
   				foreground: 'hsl(var(--card-foreground))'

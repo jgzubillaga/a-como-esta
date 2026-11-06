@@ -1,9 +1,9 @@
 import { fmtNum, fmtPct } from "./format";
 
 const SERIES = [
-  { key: "bcv", label: "Dólar BCV", color: "#6B7239" },
-  { key: "paralelo", label: "Paralela", color: "#6366f1" },
-  { key: "binance", label: "Binance", color: "#f59e0b" },
+  { key: "bcv", label: "Dólar BCV", color: "hsl(var(--chart-bcv))" },
+  { key: "paralelo", label: "Paralela", color: "hsl(var(--chart-paralelo))" },
+  { key: "binance", label: "Binance", color: "hsl(var(--chart-binance))" },
 ];
 
 function StatCard({ label, stats, color }) {

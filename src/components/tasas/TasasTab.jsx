@@ -6,7 +6,7 @@ import RatesShare from "./RatesShare";
 function StaleBadge({ stale }) {
   if (!stale) return null;
   return (
-    <span className="inline-flex items-center gap-0.5 text-[9px] text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded-full">
+    <span className="inline-flex items-center gap-0.5 text-[9px] font-medium text-alert bg-alert/10 border border-alert/25 px-1.5 py-0.5 rounded-full">
       <AlertTriangle className="w-2.5 h-2.5" />
       Antiguo
     </span>
@@ -67,12 +67,12 @@ function BinanceCard({ d }) {
 
       {rate?.buy != null && rate?.sell != null && (
         <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-border">
-          <span className="text-[10px] text-muted-foreground">Compra</span>
+          <span className="text-[10px] font-medium text-info">Compra</span>
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold tabular-nums text-figure">
               Bs. {fmtRate(rate.buy)}
             </span>
-            <span className="text-[10px] text-muted-foreground">Venta</span>
+            <span className="text-[10px] font-medium text-info">Venta</span>
             <span className="text-xs font-bold tabular-nums text-figure">
               Bs. {fmtRate(rate.sell)}
             </span>
@@ -91,7 +91,7 @@ function BcvMananaCard({ title, d }) {
     <div className="bg-secondary/40 rounded-xl px-3 py-2 border border-border">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <CalendarClock className="w-5 h-5 text-muted-foreground shrink-0" />
+          <CalendarClock className="w-5 h-5 text-info shrink-0" />
           <div className="min-w-0">
             <div className="text-xs font-medium truncate">{title}</div>
             <div className="text-[10px] text-muted-foreground">
@@ -124,9 +124,9 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
       <BinanceCard d={data?.usd} />
 
       {data?.usd?.brecha != null && (
-        <div className="bg-secondary/50 rounded-lg px-3 py-1 flex items-center justify-between">
-          <span className="text-[11px] text-muted-foreground">Brecha BCV vs Binance</span>
-          <span className="text-xs font-bold tabular-nums text-figure">
+        <div className="bg-secondary/40 border border-border rounded-lg px-3 py-1 flex items-center justify-between">
+          <span className="text-[11px] text-secondary-foreground/80">Brecha BCV vs Binance</span>
+          <span className="text-xs font-bold tabular-nums text-info">
             {data.usd.brecha.toFixed(2)}%
           </span>
         </div>
@@ -147,7 +147,7 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
       <RatesShare data={data} />
 
       {error && (
-        <p className="text-[11px] text-red-600 dark:text-red-400">
+        <p className="text-[11px] font-medium text-alert">
           No se pudo actualizar. Reintentando…
         </p>
       )}

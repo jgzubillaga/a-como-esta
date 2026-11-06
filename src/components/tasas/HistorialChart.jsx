@@ -5,9 +5,9 @@ import {
 import { fmtNum } from "./format";
 
 const COLORS = {
-  BCV: "#6B7239",
-  Paralela: "#6366f1",
-  Binance: "#f59e0b",
+  BCV: "hsl(var(--chart-bcv))",
+  Paralela: "hsl(var(--chart-paralelo))",
+  Binance: "hsl(var(--chart-binance))",
 };
 
 const MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
