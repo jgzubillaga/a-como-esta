@@ -30,7 +30,9 @@ export default function CalculadoraTab({ data }) {
     ? "BCV vigente"
     : rateSource === "bcv_proxima"
     ? "BCV próximo"
-    : "Binance";
+    : rates?.p2p
+    ? "Binance"
+    : "Paralelo";
 
   const result = rateValue && amt > 0
     ? direction === "toBs"
@@ -121,7 +123,7 @@ export default function CalculadoraTab({ data }) {
               : "bg-card text-muted-foreground border border-border"
           }`}
         >
-          Binance
+          {rates?.p2p ? "Binance" : "Paralelo"}
         </button>
       </div>
 

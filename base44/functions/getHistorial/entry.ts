@@ -1,13 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-
-function normFecha(str: string): string {
-  const m = String(str).match(/(\d{4})[-\/](\d{2})[-\/](\d{2})/);
-  return m ? `${m[1]}-${m[2]}-${m[3]}` : String(str).slice(0, 10);
-}
-
-function hoyCaracas(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Caracas' }).format(new Date());
-}
+import { normFecha, hoyCaracas } from '../../shared/rates.ts';
 
 interface Point { fecha: string; value: number; }
 

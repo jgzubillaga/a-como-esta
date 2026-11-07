@@ -9,7 +9,7 @@ function buildRows(data) {
   const eur = data?.eur;
   const val = (v) => (v != null ? fmtBs(v) : "Pendiente");
 
-  return [
+  const rows = [
     {
       label: "Dólar BCV — vigente",
       sub: fmtFecha(usd?.vigenteFecha),
@@ -30,22 +30,34 @@ function buildRows(data) {
       sub: eur?.proxima != null ? fmtFecha(eur?.proximaFecha) : "Pendiente de publicación",
       value: val(eur?.proxima),
     },
-    {
-      label: "Tasa Binance",
+  ];
+
+  // Solo se comparte lo que existe, con el nombre de su fuente real.
+  if (usd?.p2p?.median != null) {
+    rows.push({
+      label: "Binance P2P",
       sub:
-        usd?.p2p?.buy != null && usd?.p2p?.sell != null
+        usd.p2p.buy != null && usd.p2p.sell != null
           ? `Compra ${fmtBs(usd.p2p.buy)} · Venta ${fmtBs(usd.p2p.sell)}`
           : "",
-      value: val(usd?.p2p?.median),
-    },
-  ];
+      value: fmtBs(usd.p2p.median),
+    });
+  } else if (usd?.paralelo != null) {
+    rows.push({
+      label: usd?.paraleloDetalle?.fuente || "Mercado paralelo",
+      sub: "Binance P2P no disponible",
+      value: fmtBs(usd.paralelo),
+    });
+  }
+
+  return rows;
 }
 
 export default function RatesShare({ data }) {
   const rows = buildRows(data);
   const note =
     data?.usd?.brecha != null
-      ? `Brecha BCV vs Binance: ${data.usd.brecha.toFixed(2)}%`
+      ? `${data.usd.brechaLabel || "Brecha BCV vs Binance P2P"}: ${data.usd.brecha.toFixed(2)}%`
       : "";
 
   const text = [

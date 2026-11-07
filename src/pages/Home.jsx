@@ -23,8 +23,14 @@ export default function Home() {
       const res = await base44.functions.invoke("getTasasVES", {});
       setData(res.data);
       const now = new Date();
+      const algunDatoEnCache = !!(
+        res.data?.usd?.bcvDesdeCache ||
+        res.data?.eur?.bcvDesdeCache ||
+        res.data?.usd?.p2p?.desdeCache ||
+        res.data?.usd?.paraleloDetalle?.desdeCache
+      );
       setUpdatedTime(
-        "Actualizado a las " +
+        (algunDatoEnCache ? "Datos en caché · consultado a las " : "Actualizado a las ") +
           now.toLocaleTimeString("es-VE", {
             hour: "2-digit",
             minute: "2-digit",

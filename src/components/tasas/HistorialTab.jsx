@@ -17,21 +17,10 @@ export default function HistorialTab() {
   const [currency, setCurrency] = useState("usd");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [importing, setImporting] = useState(true);
   const [error, setError] = useState(false);
   const [view, setView] = useState("chart");
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
-
-  useEffect(() => {
-    (async () => {
-      try {
-        await base44.functions.invoke("importHistorial", {});
-      } catch {} finally {
-        setImporting(false);
-      }
-    })();
-  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,8 +43,8 @@ export default function HistorialTab() {
   }, [days, currency, customStart, customEnd]);
 
   useEffect(() => {
-    if (!importing) load();
-  }, [load, importing]);
+    load();
+  }, [load]);
 
   const chartData = (() => {
     if (!data) return [];
@@ -154,14 +143,7 @@ export default function HistorialTab() {
         </button>
       </div>
 
-      {importing && (
-        <div className="bg-card rounded-2xl p-4 border border-border flex items-center justify-center gap-2 text-sm text-muted-foreground">
-          <div className="w-4 h-4 border-2 border-border border-t-primary rounded-full animate-spin" />
-          Importando datos históricos…
-        </div>
-      )}
-
-      {loading && !importing && (
+      {loading && (
         <div className="bg-card rounded-2xl p-8 border border-border flex items-center justify-center">
           <div className="w-6 h-6 border-2 border-border border-t-primary rounded-full animate-spin" />
         </div>
@@ -173,7 +155,7 @@ export default function HistorialTab() {
         </div>
       )}
 
-      {!loading && !importing && !error && view === "chart" && (
+      {!loading && !error && view === "chart" && (
         <>
           {hasData ? (
             <HistorialChart chartData={chartData} />
@@ -186,7 +168,7 @@ export default function HistorialTab() {
         </>
       )}
 
-      {!loading && !importing && !error && view === "monthly" && (
+      {!loading && !error && view === "monthly" && (
         <HistorialMonthly monthly={data?.monthly} />
       )}
     </div>

@@ -1,13 +1,30 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-
-function normFecha(str: string): string {
-  const m = String(str).match(/(\d{4})[-\/](\d{2})[-\/](\d{2})/);
-  return m ? `${m[1]}-${m[2]}-${m[3]}` : String(str).slice(0, 10);
-}
+import { normFecha } from '../../shared/rates.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
+
+    // --- Autorización verificada en el servidor: solo administradores ---
+    // Un visitante público no tiene sesión (me() → 401) y nunca puede escribir.
+    const user = await base44.auth.me().catch((e: any) =>
+      (e?.status === 401 || e?.status === 403 ? null : Promise.reject(e))
+    );
+
+    if (user?.role !== 'admin') {
+      return Response.json(
+        {
+          authorized: false,
+          error: 'No autorizado. La importación histórica solo puede ejecutarla un administrador de la app.',
+        },
+        { status: 403 }
+      );
+    }
+
+    const via = 'admin';
+
+    const body = await req.json().catch(() => ({}));
+    const dryRun = body?.dryRun === true;
     const now = new Date().toISOString();
 
     // Fetch BCV history (from dolarapi.com)
@@ -49,22 +66,24 @@ export default async function(req: Request): Promise<Response> {
     let bcvImported = 0;
     let parImported = 0;
 
-    for (let i = 0; i < bcvRecords.length; i += 500) {
-      const batch = bcvRecords.slice(i, i + 500);
-      await base44.asServiceRole.entities.RateSnapshot.upsert(
-        batch,
-        { key: ['source', 'currency', 'rate_type', 'fecha'] }
-      );
-      bcvImported += batch.length;
-    }
+    if (!dryRun) {
+      for (let i = 0; i < bcvRecords.length; i += 500) {
+        const batch = bcvRecords.slice(i, i + 500);
+        await base44.asServiceRole.entities.RateSnapshot.upsert(
+          batch,
+          { key: ['source', 'currency', 'rate_type', 'fecha'] }
+        );
+        bcvImported += batch.length;
+      }
 
-    for (let i = 0; i < parRecords.length; i += 500) {
-      const batch = parRecords.slice(i, i + 500);
-      await base44.asServiceRole.entities.RateSnapshot.upsert(
-        batch,
-        { key: ['source', 'currency', 'rate_type', 'fecha'] }
-      );
-      parImported += batch.length;
+      for (let i = 0; i < parRecords.length; i += 500) {
+        const batch = parRecords.slice(i, i + 500);
+        await base44.asServiceRole.entities.RateSnapshot.upsert(
+          batch,
+          { key: ['source', 'currency', 'rate_type', 'fecha'] }
+        );
+        parImported += batch.length;
+      }
     }
 
     const bcvRange = bcvRecords.length > 0
@@ -75,8 +94,11 @@ export default async function(req: Request): Promise<Response> {
       : null;
 
     return Response.json({
-      bcv: { imported: bcvImported, range: bcvRange },
-      paralelo: { imported: parImported, range: parRange },
+      authorized: true,
+      via,
+      dryRun,
+      bcv: { imported: bcvImported, disponibles: bcvRecords.length, range: bcvRange },
+      paralelo: { imported: parImported, disponibles: parRecords.length, range: parRange },
       binance: { imported: 0, range: null, note: 'No Binance P2P historical API available' },
     });
   } catch (error) {

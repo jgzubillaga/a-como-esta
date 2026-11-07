@@ -1,69 +1,23 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-
-function normFecha(str: string): string {
-  const m = String(str).match(/(\d{4})[-\/](\d{2})[-\/](\d{2})/);
-  return m ? `${m[1]}-${m[2]}-${m[3]}` : String(str).slice(0, 10);
-}
-
-function hoyCaracas(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Caracas' }).format(new Date());
-}
+import {
+  normFecha,
+  hoyCaracas,
+  resolver,
+  sanearEur,
+  median,
+  buildCurrency,
+  FUENTES,
+} from '../../shared/rates.ts';
 
 function nowISO(): string {
   return new Date().toISOString();
 }
 
-function resolver(historico: any[]) {
-  // Ordenar por fecha efectiva de vigencia
-  const ordenado = [...historico].sort(
-    (a, b) => normFecha(a.fecha).localeCompare(normFecha(b.fecha))
-  );
-  const hoy = hoyCaracas();
-
-  let vigente: any = null;
-  let proxima: any = null;
-
-  for (const item of ordenado) {
-    const f = normFecha(item.fecha);
-    if (f <= hoy) {
-      // La tasa cuya fecha de vigencia es hoy o anterior → vigente
-      vigente = item;
-    } else if (!proxima) {
-      // La primera fecha futura → próxima (próximo día hábil)
-      proxima = item;
-      break;
-    }
-  }
-
-  // Caso extremo: todos los registros son futuros (no debería ocurrir)
-  if (!vigente && ordenado.length > 0) {
-    vigente = ordenado[0];
-  }
-
-  return { vigente, proxima };
-}
-
-// El euro BCV siempre cotiza por encima del dólar (paridad ~1,05–1,30).
-// La fuente a veces entrega el euro sin el separador de miles
-// ("1.006,00" → 1.006), así que lo reconstruimos cuando cae muy por debajo.
-function sanearEur(value: number | null | undefined, usdRef: number | null | undefined): number | null {
-  if (value == null || !isFinite(value) || value <= 0) return null;
-  if (!usdRef || !isFinite(usdRef) || usdRef <= 0) return value;
-  if (value >= usdRef * 0.9) return value;
-  for (const factor of [100, 1000, 10000]) {
-    const candidato = value * factor;
-    if (candidato >= usdRef * 0.95 && candidato <= usdRef * 2.5) return candidato;
-  }
-  return value;
-}
-
-function median(nums: number[]): number {
-  if (nums.length === 0) return 0;
-  const sorted = [...nums].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 !== 0
-    ? sorted[mid]
-    : (sorted[mid - 1] + sorted[mid]) / 2;
+// Nombre real de la fuente paralela: la API informa su propio origen.
+function fuenteParalelo(fuente?: string | null): string {
+  const f = String(fuente || '').trim();
+  if (!f || /^paralelo$/i.test(f)) return FUENTES.paralelo;
+  return `${FUENTES.paralelo} (${f})`;
 }
 
 async function fetchBinanceP2P(tradeType: string): Promise<number[]> {
@@ -115,11 +69,11 @@ export default async function(req: Request): Promise<Response> {
         fetchBinanceP2P('SELL'),
       ]);
 
-    // --- BCV data (dolarapi.com) ---
+    // --- BCV + paralelo (dolarapi.com) ---
     let bcvUsd: any = null;
     let bcvEur: any = null;
-    let paraleloUsd: number | null = null;
-    let paraleloEur: number | null = null;
+    let paraleloUsd: any = null;
+    let paraleloEur: any = null;
     let bcvStale = false;
 
     if (usdParRes.status === 'fulfilled' && usdParRes.value.ok && usdHistRes.status === 'fulfilled' && usdHistRes.value.ok) {
@@ -127,23 +81,34 @@ export default async function(req: Request): Promise<Response> {
       const usdHist = await usdHistRes.value.json();
       const usdResuelto = resolver(usdHist);
       const usdVigente = usdResuelto.vigente.promedio ?? usdResuelto.vigente.venta;
-      paraleloUsd = usdParalelo.promedio ?? usdParalelo.venta;
+
+      paraleloUsd = {
+        value: usdParalelo.promedio ?? usdParalelo.venta,
+        fuente: fuenteParalelo(usdParalelo.fuente),
+        actualizado: usdParalelo.fechaActualizacion ?? now,
+        desdeCache: false,
+        stale: false,
+      };
+
       bcvUsd = {
         vigente: usdVigente,
         vigenteFecha: usdResuelto.vigente.fecha,
         proxima: usdResuelto.proxima ? usdResuelto.proxima.promedio ?? usdResuelto.proxima.venta : null,
         proximaFecha: usdResuelto.proxima?.fecha || null,
-        fuente: 'BCV (dolarapi.com)',
+        fuente: FUENTES.bcv,
         actualizado: now,
+        consultado: now,
         stale: false,
+        desdeCache: false,
       };
+
       storeSnapshot(base44, 'bcv', 'usd', 'vigente', usdVigente, normFecha(usdResuelto.vigente.fecha), now);
       if (usdResuelto.proxima) {
         storeSnapshot(base44, 'bcv', 'usd', 'proxima',
           usdResuelto.proxima.promedio ?? usdResuelto.proxima.venta,
           normFecha(usdResuelto.proxima.fecha), now);
       }
-      storeSnapshot(base44, 'paralelo', 'usd', 'paralelo', paraleloUsd, today, now);
+      storeSnapshot(base44, 'paralelo', 'usd', 'paralelo', paraleloUsd.value, today, now);
     } else {
       bcvStale = true;
     }
@@ -160,16 +125,27 @@ export default async function(req: Request): Promise<Response> {
       const eurProxima = eurResuelto.proxima
         ? sanearEur(eurResuelto.proxima.promedio ?? eurResuelto.proxima.venta, usdRef)
         : null;
-      paraleloEur = eurParalelo.promedio ?? eurParalelo.venta;
+
+      paraleloEur = {
+        value: eurParalelo.promedio ?? eurParalelo.venta,
+        fuente: fuenteParalelo(eurParalelo.fuente),
+        actualizado: eurParalelo.fechaActualizacion ?? now,
+        desdeCache: false,
+        stale: false,
+      };
+
       bcvEur = {
         vigente: eurVigente,
         vigenteFecha: eurResuelto.vigente.fecha,
         proxima: eurProxima,
         proximaFecha: eurResuelto.proxima?.fecha || null,
-        fuente: 'BCV (dolarapi.com)',
+        fuente: FUENTES.bcv,
         actualizado: now,
+        consultado: now,
         stale: false,
+        desdeCache: false,
       };
+
       if (eurVigente != null) {
         storeSnapshot(base44, 'bcv', 'eur', 'vigente', eurVigente, normFecha(eurResuelto.vigente.fecha), now);
       }
@@ -177,27 +153,40 @@ export default async function(req: Request): Promise<Response> {
         storeSnapshot(base44, 'bcv', 'eur', 'proxima', eurProxima,
           normFecha(eurResuelto.proxima.fecha), now);
       }
-      storeSnapshot(base44, 'paralelo', 'eur', 'paralelo', paraleloEur, today, now);
+      storeSnapshot(base44, 'paralelo', 'eur', 'paralelo', paraleloEur.value, today, now);
     }
 
-    // If BCV failed, load from cache
+    // If BCV failed, load from cache (marcado como caché, nunca como dato fresco)
     if (bcvStale) {
       const cached = await loadCachedBcv(base44);
-      if (cached.usd) bcvUsd = { ...cached.usd, stale: true };
+      if (cached.usd) {
+        bcvUsd = {
+          ...cached.usd,
+          fuente: FUENTES.bcvCache,
+          consultado: now,
+          stale: true,
+          desdeCache: true,
+        };
+      }
       if (cached.eur) {
         const usdRef = cached.usd?.vigente ?? bcvUsd?.vigente ?? null;
         bcvEur = {
           ...cached.eur,
           vigente: sanearEur(cached.eur.vigente, usdRef),
           proxima: sanearEur(cached.eur.proxima, usdRef),
+          fuente: FUENTES.bcvCache,
+          consultado: now,
           stale: true,
+          desdeCache: true,
         };
       }
-      if (cached.paraleloUsd != null) paraleloUsd = cached.paraleloUsd;
-      if (cached.paraleloEur != null) paraleloEur = cached.paraleloEur;
+      if (cached.paraleloUsd) paraleloUsd = cached.paraleloUsd;
+      if (cached.paraleloEur) paraleloEur = cached.paraleloEur;
     }
 
-    // --- P2P data (Binance, fallback to paralelo) ---
+    // --- Binance P2P ---
+    // Solo se usa una lectura real de Binance o, en su defecto, una lectura
+    // anterior de Binance marcada como caché. Nunca se sustituye por el paralelo.
     let p2pUsd: any = null;
 
     if (binanceBuyRes.status === 'fulfilled' && binanceSellRes.status === 'fulfilled') {
@@ -211,9 +200,11 @@ export default async function(req: Request): Promise<Response> {
           buy: buyMed,
           sell: sellMed,
           median: allMed,
-          fuente: 'Binance P2P USDT/VES',
+          fuente: FUENTES.binance,
           actualizado: now,
+          consultado: now,
           stale: false,
+          desdeCache: false,
         };
         storeSnapshot(base44, 'binance_p2p', 'usd', 'p2p_buy', buyMed, today, now);
         storeSnapshot(base44, 'binance_p2p', 'usd', 'p2p_sell', sellMed, today, now);
@@ -221,46 +212,12 @@ export default async function(req: Request): Promise<Response> {
       }
     }
 
-    // Fallback: use paralelo as P2P reference
-    if (!p2pUsd && paraleloUsd != null) {
+    if (!p2pUsd) {
       const cachedBinance = await loadCachedBinance(base44);
       if (cachedBinance) {
-        p2pUsd = { ...cachedBinance, stale: true };
-      } else {
-        p2pUsd = {
-          buy: paraleloUsd,
-          sell: paraleloUsd,
-          median: paraleloUsd,
-          fuente: 'Paralelo (dolarapi.com)',
-          actualizado: now,
-          stale: false,
-        };
+        p2pUsd = { ...cachedBinance, stale: true, desdeCache: true };
       }
     }
-
-    // --- Build response ---
-    const buildCurrency = (bcv: any, paralelo: number | null, p2p: any) => {
-      if (!bcv) return null;
-      const bcvVigente = bcv.vigente;
-      const ref = p2p?.median ?? paralelo;
-      const brecha = ref != null && bcvVigente ? ((ref - bcvVigente) / bcvVigente) * 100 : null;
-      const variacion = bcv.proxima != null && bcvVigente
-        ? ((bcv.proxima - bcvVigente) / bcvVigente) * 100
-        : null;
-      return {
-        vigente: bcv.vigente,
-        vigenteFecha: bcv.vigenteFecha,
-        proxima: bcv.proxima,
-        proximaFecha: bcv.proximaFecha,
-        paralelo: paralelo ?? undefined,
-        brecha,
-        bcvFuente: bcv.fuente,
-        bcvActualizado: bcv.actualizado,
-        bcvStale: bcv.stale,
-        bcvVariacion: variacion,
-        p2p: p2p || null,
-      };
-    };
 
     return Response.json({
       timestamp: now,
@@ -273,6 +230,7 @@ export default async function(req: Request): Promise<Response> {
 }
 
 function storeSnapshot(base44: any, source: string, currency: string, rate_type: string, value: number, fecha: string, fetched_at: string) {
+  if (value == null || !isFinite(value)) return;
   // Usar upsert para evitar duplicados: clave única por (source, currency, rate_type, fecha)
   base44.asServiceRole.entities.RateSnapshot.upsert(
     [{ source, currency, rate_type, value, fecha, fetched_at }],
@@ -308,8 +266,9 @@ async function loadCachedBcv(base44: any) {
       vigenteFecha: usdResuelto.vigente.fecha,
       proxima: usdResuelto.proxima?.value ?? null,
       proximaFecha: usdResuelto.proxima?.fecha ?? null,
-      fuente: 'BCV (caché)',
+      fuente: FUENTES.bcvCache,
       actualizado: usdResuelto.vigente.fetched_at,
+      consultado: usdResuelto.vigente.fetched_at,
     } : null;
 
     const eur = eurResuelto.vigente ? {
@@ -317,23 +276,30 @@ async function loadCachedBcv(base44: any) {
       vigenteFecha: eurResuelto.vigente.fecha,
       proxima: eurResuelto.proxima?.value ?? null,
       proximaFecha: eurResuelto.proxima?.fecha ?? null,
-      fuente: 'BCV (caché)',
+      fuente: FUENTES.bcvCache,
       actualizado: eurResuelto.vigente.fetched_at,
+      consultado: eurResuelto.vigente.fetched_at,
     } : null;
 
-    const { items: parUsd } = await base44.asServiceRole.entities.RateSnapshot.filter(
-      { source: 'paralelo', currency: 'usd', rate_type: 'paralelo' },
-      { sort: '-fetched_at', limit: 1 }
-    );
-    const { items: parEur } = await base44.asServiceRole.entities.RateSnapshot.filter(
-      { source: 'paralelo', currency: 'eur', rate_type: 'paralelo' },
-      { sort: '-fetched_at', limit: 1 }
-    );
+    const paraleloCache = async (currency: string) => {
+      const { items } = await base44.asServiceRole.entities.RateSnapshot.filter(
+        { source: 'paralelo', currency, rate_type: 'paralelo' },
+        { sort: '-fetched_at', limit: 1 }
+      );
+      if (!items[0]) return null;
+      return {
+        value: items[0].value,
+        fuente: `${FUENTES.paralelo} (caché)`,
+        actualizado: items[0].fetched_at,
+        desdeCache: true,
+        stale: true,
+      };
+    };
 
     return {
       usd, eur,
-      paraleloUsd: parUsd[0]?.value ?? null,
-      paraleloEur: parEur[0]?.value ?? null,
+      paraleloUsd: await paraleloCache('usd'),
+      paraleloEur: await paraleloCache('eur'),
     };
   } catch {
     return { usd: null, eur: null, paraleloUsd: null, paraleloEur: null };
@@ -359,8 +325,9 @@ async function loadCachedBinance(base44: any) {
       buy: buy[0]?.value ?? med[0].value,
       sell: sell[0]?.value ?? med[0].value,
       median: med[0].value,
-      fuente: 'Binance P2P (caché)',
+      fuente: FUENTES.binanceCache,
       actualizado: med[0].fetched_at,
+      consultado: med[0].fetched_at,
     };
   } catch {
     return null;
