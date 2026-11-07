@@ -23,7 +23,10 @@ const INK = [41, 40, 32];
 const HEADING = [80, 55, 37];
 const MUTED = [119, 115, 106];
 const BORDER = [230, 210, 168];
-const PAPER = [245, 240, 232];
+const PAPER = [255, 255, 255];
+const MOSTAZA = [216, 181, 47];
+const PETROLEO = [23, 78, 98];
+const MANTEQUILLA = [230, 210, 168];
 
 async function loadLogo(url, maxPx = 220) {
   try {
@@ -107,6 +110,12 @@ async function prepareDoc(title) {
 }
 
 function drawHeader(doc, appLogo, subtitle, dateLabel, timeLabel) {
+  doc.setFillColor(...MARFIL);
+  doc.rect(0, 0, W, 297, "F");
+  doc.setFillColor(...EMERALD);
+  doc.rect(0, 0, W, 6, "F");
+  doc.setFillColor(...MOSTAZA);
+  doc.rect(0, 6, W, 1.2, "F");
   if (appLogo) doc.addImage(appLogo.dataUrl, "JPEG", M, 15, 16, 16);
 
   const textX = appLogo ? M + 21 : M;
@@ -151,7 +160,7 @@ function drawFooter(doc, caroraLogo, jgzLogo) {
   const { text, source } = dailyMessage();
   doc.setFont(PDF_FONT, "normal");
   doc.setFontSize(7.5);
-  doc.setTextColor(...MUTED);
+  doc.setTextColor(...PETROLEO);
   doc.text(source ? `${text} — ${source}` : text, W / 2, 277, {
     align: "center",
     maxWidth: inner - 10,
@@ -228,7 +237,7 @@ export async function buildQuotePdf(quote) {
 
   doc.setFont(PDF_FONT, "normal");
   doc.setFontSize(9);
-  doc.setTextColor(...MARFIL);
+  doc.setTextColor(...MANTEQUILLA);
   doc.text(quote.formula, M + 10, 146, { maxWidth: inner - 20 });
 
   drawDisclaimer(doc);
