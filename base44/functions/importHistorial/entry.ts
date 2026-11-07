@@ -1,30 +1,34 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { normFecha } from '../../shared/rates.ts';
+import { decidirImportacion } from '../../shared/importAuth.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
 
-    // --- Autorización verificada en el servidor: solo administradores ---
-    // Un visitante público no tiene sesión (me() → 401) y nunca puede escribir.
+    // --- Autorización verificada en el servidor ---
+    // `createClientFromRequest` + `auth.me()` es el mecanismo oficial: el token de
+    // sesión lo emite y lo verifica Base44, y el rol lo entrega la plataforma.
+    // Ni el cuerpo, ni los encabezados, ni el query string aportan identidad.
     const user = await base44.auth.me().catch((e: any) =>
       (e?.status === 401 || e?.status === 403 ? null : Promise.reject(e))
     );
 
-    if (user?.role !== 'admin') {
+    const decision = decidirImportacion(user);
+    if (!decision.ok) {
       return Response.json(
-        {
-          authorized: false,
-          error: 'No autorizado. La importación histórica solo puede ejecutarla un administrador de la app.',
-        },
-        { status: 403 }
+        { authorized: false, error: decision.error },
+        { status: decision.status }
       );
     }
 
-    const via = 'admin';
+    const via = decision.role;
 
     const body = await req.json().catch(() => ({}));
-    const dryRun = body?.dryRun === true;
+    // Solo el cuerpo decide el modo ensayo, y cualquier forma razonable de pedirlo
+    // (true, "true", 1, "1") evita la escritura. Nunca hay un valor que la active.
+    const marca = body?.dryRun;
+    const dryRun = marca === true || marca === 'true' || marca === 1 || marca === '1';
     const now = new Date().toISOString();
 
     // Fetch BCV history (from dolarapi.com)
