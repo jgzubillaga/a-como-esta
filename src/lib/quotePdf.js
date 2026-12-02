@@ -1,10 +1,8 @@
 import { jsPDF } from "jspdf";
-import regularTtf from "@/assets/fonts/PlusJakartaSans-Regular.ttf";
-import semiBoldTtf from "@/assets/fonts/PlusJakartaSans-SemiBold.ttf";
-import boldTtf from "@/assets/fonts/PlusJakartaSans-Bold.ttf";
+import baumansTtf from "@/assets/fonts/Baumans-Regular.ttf";
 import { dailyMessage } from "@/lib/dailyMessage";
 
-const PDF_FONT = "PlusJakarta";
+const PDF_FONT = "Baumans";
 const W = 210;
 const M = 18;
 const inner = W - M * 2;
@@ -73,13 +71,11 @@ let fontsPromise = null;
 
 function loadPdfFonts() {
   if (!fontsPromise) {
-    fontsPromise = Promise.all(
-      [regularTtf, semiBoldTtf, boldTtf].map(async (url) => {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("No se pudo cargar la fuente del PDF");
-        return toBase64(await res.arrayBuffer());
-      })
-    );
+    fontsPromise = (async () => {
+      const res = await fetch(baumansTtf);
+      if (!res.ok) throw new Error("No se pudo cargar la fuente del PDF");
+      return toBase64(await res.arrayBuffer());
+    })();
   }
   return fontsPromise;
 }
@@ -93,17 +89,15 @@ async function prepareDoc(title) {
     document.fonts?.ready,
   ]);
 
-  const [regularBase64, semiBoldBase64, boldBase64] = fonts;
+  const baumansBase64 = fonts;
 
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   doc.setProperties({ title });
 
-  doc.addFileToVFS("PlusJakartaSans-Regular.ttf", regularBase64);
-  doc.addFont("PlusJakartaSans-Regular.ttf", PDF_FONT, "normal");
-  doc.addFileToVFS("PlusJakartaSans-SemiBold.ttf", semiBoldBase64);
-  doc.addFont("PlusJakartaSans-SemiBold.ttf", PDF_FONT, "normal", "600");
-  doc.addFileToVFS("PlusJakartaSans-Bold.ttf", boldBase64);
-  doc.addFont("PlusJakartaSans-Bold.ttf", PDF_FONT, "bold");
+  // Baumans tiene un solo peso: se registra para normal y negrita.
+  doc.addFileToVFS("Baumans-Regular.ttf", baumansBase64);
+  doc.addFont("Baumans-Regular.ttf", PDF_FONT, "normal");
+  doc.addFont("Baumans-Regular.ttf", PDF_FONT, "bold");
   doc.setFont(PDF_FONT, "normal");
 
   return { doc, appLogo, caroraLogo, jgzLogo };
