@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowLeftRight, Copy, Check } from "lucide-react";
-import { fmtBs, fmtNum, fmtRate, parseFormattedAmount } from "./format";
+import { fmtBs, fmtNum, fmtRate, fmtTime, parseFormattedAmount } from "./format";
 import { useAmountInput } from "./useAmountInput";
 import { useCopy } from "./useCopy";
 import { withStamp } from "./share";
@@ -26,6 +26,7 @@ export default function CalculadoraTab({ data }) {
     : rateSource === "bcv_proxima"
     ? rates?.proxima
     : rates?.p2p?.median ?? rates?.paralelo;
+
   const rateLabel = rateSource === "bcv"
     ? "BCV vigente"
     : rateSource === "bcv_proxima"
@@ -33,6 +34,10 @@ export default function CalculadoraTab({ data }) {
     : rates?.p2p
     ? "Binance"
     : "Paralelo";
+
+  const updatedAt = rateSource === "p2p"
+    ? rates?.p2p?.actualizado ?? rates?.paraleloDetalle?.actualizado
+    : rates?.bcvConsultado ?? rates?.bcvActualizado;
 
   const result = rateValue && amt > 0
     ? direction === "toBs"
@@ -68,123 +73,145 @@ export default function CalculadoraTab({ data }) {
       }
     : null;
 
+  const unitIn = direction === "toBs" ? (moneda === "usd" ? "USD" : "EUR") : "Bs.";
+  const unitOut = direction === "toBs" ? "Bs." : moneda === "usd" ? "USD" : "EUR";
+
+  const pillClass = (active) =>
+    `px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors ${
+      active
+        ? "bg-primary text-primary-foreground"
+        : "bg-muted text-muted-foreground border border-border hover:text-foreground"
+    }`;
+
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2">
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-muted border border-border p-1">
         <button
           onClick={() => setMoneda("usd")}
-          className={`py-3 rounded-xl font-medium text-sm transition-colors ${
+          className={`py-2.5 rounded-xl text-[13px] transition-colors ${
             moneda === "usd"
-              ? "bg-primary text-primary-foreground"
-              : "bg-card text-muted-foreground border border-border"
+              ? "bg-card text-foreground shadow-sm font-semibold"
+              : "text-muted-foreground font-medium"
           }`}
         >
           $ Dólar
         </button>
         <button
           onClick={() => setMoneda("eur")}
-          className={`py-3 rounded-xl font-medium text-sm transition-colors ${
+          className={`py-2.5 rounded-xl text-[13px] transition-colors ${
             moneda === "eur"
-              ? "bg-primary text-primary-foreground"
-              : "bg-card text-muted-foreground border border-border"
+              ? "bg-card text-foreground shadow-sm font-semibold"
+              : "text-muted-foreground font-medium"
           }`}
         >
           € Euro
         </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        <button
-          onClick={() => setRateSource("bcv")}
-          className={`py-2.5 rounded-xl font-medium text-[11px] transition-colors ${
-            rateSource === "bcv"
-              ? "bg-secondary text-foreground border border-border"
-              : "bg-card text-muted-foreground border border-border"
-          }`}
-        >
-          BCV Hoy
-        </button>
-        <button
-          onClick={() => setRateSource("bcv_proxima")}
-          disabled={!rates?.proxima}
-          className={`py-2.5 rounded-xl font-medium text-[11px] transition-colors disabled:opacity-40 ${
-            rateSource === "bcv_proxima"
-              ? "bg-secondary text-foreground border border-border"
-              : "bg-card text-muted-foreground border border-border"
-          }`}
-        >
-          BCV Próx.
-        </button>
-        <button
-          onClick={() => setRateSource("p2p")}
-          className={`py-2.5 rounded-xl font-medium text-[11px] transition-colors ${
-            rateSource === "p2p"
-              ? "bg-secondary text-foreground border border-border"
-              : "bg-card text-muted-foreground border border-border"
-          }`}
-        >
-          {rates?.p2p ? "Binance" : "Paralelo"}
-        </button>
-      </div>
-
-      <div className="relative">
-        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl font-bold text-muted-foreground">
-          {direction === "toBs" ? symbol : "Bs."}
-        </span>
-        <input
-          ref={amountInput.ref}
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          value={amount}
-          onChange={amountInput.onChange}
-          placeholder="0,00"
-          className="w-full bg-card border border-border rounded-xl pl-10 pr-12 py-4 text-xl font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
-        />
-        <button
-          onClick={() => setDirection(direction === "toBs" ? "fromBs" : "toBs")}
-          className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-primary"
-        >
-          <ArrowLeftRight className="w-4 h-4" />
-        </button>
-      </div>
-
-      <p className="text-xs text-muted-foreground">
-        {direction === "toBs" ? `${symbol} → Bs.` : `Bs. → ${symbol}`} · Tasa {rateLabel}: {rateValue ? `Bs. ${fmtRate(rateValue)}` : "—"}
-      </p>
-
-      {resultDisplay && (
-        <div className="bg-card rounded-2xl p-5 border border-border">
-          <div className="text-[11px] text-muted-foreground uppercase tracking-wider mb-2">
-            Resultado
+      <div className="rounded-2xl bg-card border border-border overflow-hidden">
+        <div className="px-4 pt-3.5 pb-3">
+          <div className="flex items-baseline justify-between">
+            <span className="font-heading text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+              Tengo
+            </span>
+            <span className="text-[11px] font-semibold text-muted-foreground">{unitIn}</span>
           </div>
-          <div className="text-3xl font-extrabold tabular-nums text-figure mb-3">
-            {resultDisplay}
-          </div>
-          {formula && (
-            <div className="text-[11px] text-muted-foreground bg-secondary/50 rounded-lg px-3 py-2 mb-3 font-mono">
-              {formula}
-            </div>
-          )}
-          <div className="flex gap-2">
-            <button
-              onClick={() => copy(resultDisplay)}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-secondary text-foreground text-xs font-medium hover:bg-secondary/80 transition-colors"
-            >
-              {copied === resultDisplay ? (
-                <><Check className="w-3.5 h-3.5 text-primary" /> Copiado</>
-              ) : (
-                <><Copy className="w-3.5 h-3.5" /> Copiar</>
-              )}
-            </button>
-            <ShareWhatsAppButton
-              text={shareText}
-              className="flex-1 py-2 bg-secondary text-foreground hover:bg-secondary/80"
+          <div className="flex items-center gap-1.5 mt-1">
+            <span className="text-[24px] font-bold text-muted-foreground shrink-0">
+              {direction === "toBs" ? symbol : "Bs."}
+            </span>
+            <input
+              ref={amountInput.ref}
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              value={amount}
+              onChange={amountInput.onChange}
+              placeholder="0,00"
+              className="w-full min-w-0 bg-transparent text-[30px] font-bold tabular-nums text-figure placeholder:text-muted-foreground/40 focus:outline-none"
             />
           </div>
-          <div className="mt-2">
-            <SharePdfButton onSend={() => sendQuotePdf(withStamp(pdfQuote))} />
+
+          <div className="flex gap-1.5 mt-2.5">
+            <button onClick={() => setRateSource("bcv")} className={pillClass(rateSource === "bcv")}>
+              BCV
+            </button>
+            <button
+              onClick={() => setRateSource("bcv_proxima")}
+              disabled={!rates?.proxima}
+              className={`${pillClass(rateSource === "bcv_proxima")} disabled:opacity-40`}
+            >
+              BCV próx.
+            </button>
+            <button onClick={() => setRateSource("p2p")} className={pillClass(rateSource === "p2p")}>
+              {rates?.p2p ? "USDT" : "Paralelo"}
+            </button>
           </div>
+        </div>
+
+        <div className="relative">
+          <div className="h-px bg-border" />
+          <button
+            onClick={() => setDirection(direction === "toBs" ? "fromBs" : "toBs")}
+            aria-label="Invertir conversión"
+            className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-md active:scale-95 transition-transform"
+          >
+            <ArrowLeftRight className="w-4 h-4 rotate-90" />
+          </button>
+        </div>
+
+        <div className="px-4 pt-6 pb-4 bg-muted/50">
+          <div className="flex items-baseline justify-between">
+            <span className="font-heading text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+              Son
+            </span>
+            <span className="text-[11px] font-semibold text-muted-foreground">{unitOut}</span>
+          </div>
+          <div className="flex items-center justify-between gap-2 mt-1">
+            <div className="text-[30px] font-bold tabular-nums text-primary leading-tight truncate">
+              {resultDisplay || <span className="text-muted-foreground/40">—</span>}
+            </div>
+            <button
+              onClick={() => resultDisplay && copy(resultDisplay)}
+              disabled={!resultDisplay}
+              aria-label="Copiar resultado"
+              className="p-2 rounded-full text-muted-foreground hover:text-primary transition-colors disabled:opacity-30 shrink-0"
+            >
+              {copied === resultDisplay ? (
+                <Check className="w-4 h-4 text-primary" />
+              ) : (
+                <Copy className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-1 space-y-0.5">
+        <p className="text-[11px] text-muted-foreground">
+          1 {symbol} · {rateLabel} ={" "}
+          <span className="font-semibold text-foreground">
+            {rateValue ? `Bs. ${fmtRate(rateValue)}` : "—"}
+          </span>
+        </p>
+        <p className="text-[10px] text-muted-foreground">
+          {updatedAt ? `Actualizado ${fmtTime(updatedAt)}` : "Sin hora de consulta"}
+        </p>
+      </div>
+
+      {formula && (
+        <div className="text-[11px] text-muted-foreground bg-muted border border-border rounded-xl px-3 py-2">
+          {formula}
+        </div>
+      )}
+
+      {resultDisplay && (
+        <div className="grid grid-cols-2 gap-2">
+          <ShareWhatsAppButton
+            text={shareText}
+            className="py-2.5 bg-secondary text-foreground hover:bg-secondary/80"
+          />
+          <SharePdfButton onSend={() => sendQuotePdf(withStamp(pdfQuote))} />
         </div>
       )}
 

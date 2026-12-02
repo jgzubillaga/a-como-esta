@@ -32,7 +32,7 @@ export default function BottomNav({ tab, setTab }) {
                 />
               )}
               <span
-                className={`text-[10px] font-medium uppercase tracking-wide ${
+                className={`font-heading text-[10px] uppercase tracking-wide ${
                   active ? "text-primary" : "text-muted-foreground"
                 }`}
               >

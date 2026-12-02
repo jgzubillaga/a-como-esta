@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Baumans&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -42,9 +42,9 @@
     --chart-paralelo: 196 62% 24%;
     --chart-binance: 46 75% 32%;
     --radius: 0.75rem;
-    --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-heading: 'Baumans', 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
-    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-display: 'Baumans', 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono: 'Plus Jakarta Sans', system-ui, sans-serif;
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 42 5% 44%;
