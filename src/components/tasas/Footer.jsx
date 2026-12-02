@@ -41,14 +41,14 @@ export default function Footer() {
 
         <nav className="flex items-center gap-1 pb-1">
           <Link
-            to="/acerca-de"
+            to="/about"
             className="inline-flex items-center min-h-[44px] px-2 text-[12px] font-medium text-muted-foreground hover:text-primary transition-colors"
           >
             Acerca de
           </Link>
           <span className="text-muted-foreground/40 text-[12px]">·</span>
           <Link
-            to="/contacto"
+            to="/contact"
             className="inline-flex items-center min-h-[44px] px-2 text-[12px] font-medium text-muted-foreground hover:text-primary transition-colors"
           >
             Contacto

@@ -39,6 +39,8 @@ const AuthenticatedApp = () => {
     <Routes>
       {/* Add your page Route elements here */}
       <Route path="/" element={<Home />} />
+      <Route path="/about" element={<AcercaDe />} />
+      <Route path="/contact" element={<Contacto />} />
       <Route path="/acerca-de" element={<AcercaDe />} />
       <Route path="/contacto" element={<Contacto />} />
       <Route path="*" element={<PageNotFound />} />
