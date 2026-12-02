@@ -6,6 +6,7 @@ const TONES = {
   teal: "bg-info/10 text-info",
   gold: "bg-secondary/60 text-heading",
   gray: "bg-muted text-muted-foreground",
+  plain: "bg-card border border-border",
 };
 
 export default function RateRow({
@@ -22,7 +23,7 @@ export default function RateRow({
   return (
     <div className={`flex items-center gap-3 px-4 py-3 ${muted ? "bg-muted/50" : ""}`}>
       <span
-        className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-[15px] font-semibold ${TONES[tone]}`}
+        className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 text-[15px] font-semibold ${TONES[tone]}`}
       >
         {icon || symbol}
       </span>

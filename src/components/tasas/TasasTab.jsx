@@ -1,6 +1,7 @@
 import { RefreshCw, AlertTriangle, CalendarClock } from "lucide-react";
 import { fmtRate, fmtFecha, fmtTime, fmtPct } from "./format";
 import RateRow from "./RateRow";
+import RateLogo from "./RateLogo";
 import RatesShare from "./RatesShare";
 
 export default function TasasTab({ data, loading, error, updatedTime, onRefresh }) {
@@ -28,8 +29,8 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
           label="USD BCV"
           sub={`Tasa del ${fmtFecha(usd?.vigenteFecha)}`}
           value={usd?.vigente}
-          symbol="$"
-          tone="emerald"
+          icon={<RateLogo type="bcv" className="h-9 w-9" />}
+          tone="plain"
           desdeCache={!!usd?.bcvDesdeCache}
           stale={!!usd?.bcvStale && !usd?.bcvDesdeCache}
         />
@@ -37,8 +38,8 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
           label="EUR BCV"
           sub={`Tasa del ${fmtFecha(eur?.vigenteFecha)}`}
           value={eur?.vigente}
-          symbol="€"
-          tone="teal"
+          icon={<RateLogo type="bcv" className="h-9 w-9" />}
+          tone="plain"
           desdeCache={!!eur?.bcvDesdeCache}
           stale={!!eur?.bcvStale && !eur?.bcvDesdeCache}
         />
@@ -48,8 +49,8 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
             label="USDT promedio"
             sub={usdtSub}
             value={p2p.median}
-            symbol="₮"
-            tone="gold"
+            icon={<RateLogo type="binance" className="h-9 w-9" />}
+            tone="plain"
             desdeCache={!!p2p.desdeCache}
             stale={!!p2p.stale && !p2p.desdeCache}
           />
@@ -72,7 +73,7 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
             label="Tasa paralelo"
             sub={`${paralelo.fuente} · ${fmtTime(paralelo.actualizado)}`}
             value={paralelo.value}
-            symbol="P"
+            icon={<RateLogo type="paralelo" className="h-5 w-5" />}
             tone="gray"
             desdeCache={!!paralelo.desdeCache}
             stale={!!paralelo.stale && !paralelo.desdeCache}
