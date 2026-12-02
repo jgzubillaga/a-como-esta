@@ -7,6 +7,7 @@ export const FUENTES = {
   bcvCache: 'BCV (caché)',
   paralelo: 'Mercado paralelo',
   binance: 'Binance P2P',
+  binanceAgregado: 'Binance P2P (vía CriptoYa)',
   binanceCache: 'Binance P2P (caché)',
 };
 

@@ -52,6 +52,21 @@ async function fetchBinanceP2P(tradeType: string): Promise<number[]> {
   return prices;
 }
 
+// Respaldo: CriptoYa publica las mismas ofertas de Binance P2P para USDT/VES
+// con su promedio (ask = compra, bid = venta).
+async function fetchBinanceP2PCriptoYa(): Promise<{ buy: number; sell: number } | null> {
+  const res = await fetch('https://criptoya.com/api/binancep2p/USDT/VES/1', {
+    headers: { 'Accept': 'application/json' },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!res.ok) throw new Error(`CriptoYa HTTP ${res.status}`);
+  const json = await res.json();
+  const buy = Number(json?.ask);
+  const sell = Number(json?.bid);
+  if (!isFinite(buy) || !isFinite(sell) || buy <= 0 || sell <= 0) return null;
+  return { buy, sell };
+}
+
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -208,6 +223,31 @@ export default async function(req: Request): Promise<Response> {
         };
         storeSnapshot(base44, 'binance_p2p', 'usd', 'p2p_buy', buyMed, today, now);
         storeSnapshot(base44, 'binance_p2p', 'usd', 'p2p_sell', sellMed, today, now);
+        storeSnapshot(base44, 'binance_p2p', 'usd', 'p2p_median', allMed, today, now);
+      }
+    }
+
+    // Respaldo: si la API directa no responde desde este entorno, se consulta
+    // CriptoYa, que publica el promedio de las ofertas de Binance P2P.
+    if (!p2pUsd) {
+      const criptoya = await fetchBinanceP2PCriptoYa().catch((e) => {
+        console.log('CriptoYa no disponible:', String(e?.message || e));
+        return null;
+      });
+      if (criptoya) {
+        const allMed = (criptoya.buy + criptoya.sell) / 2;
+        p2pUsd = {
+          buy: criptoya.buy,
+          sell: criptoya.sell,
+          median: allMed,
+          fuente: FUENTES.binanceAgregado,
+          actualizado: now,
+          consultado: now,
+          stale: false,
+          desdeCache: false,
+        };
+        storeSnapshot(base44, 'binance_p2p', 'usd', 'p2p_buy', criptoya.buy, today, now);
+        storeSnapshot(base44, 'binance_p2p', 'usd', 'p2p_sell', criptoya.sell, today, now);
         storeSnapshot(base44, 'binance_p2p', 'usd', 'p2p_median', allMed, today, now);
       }
     }
