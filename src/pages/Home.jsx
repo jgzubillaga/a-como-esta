@@ -53,7 +53,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground font-body pb-16">
       <div className="max-w-md mx-auto px-4 py-3">
-        <header className="mb-3 flex items-baseline justify-between gap-2 leading-none">
+        <header className="mb-3 flex items-center justify-between gap-2 leading-none">
           <h1 className="font-heading text-[17px] tracking-wide text-heading shrink-0">¿A cómo está?</h1>
           <p className="font-heading text-[17px] text-muted-foreground truncate">{todayLabel()}</p>
         </header>
