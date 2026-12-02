@@ -95,14 +95,14 @@ export default function MontoCalculator() {
     : null;
 
   return (
-    <div className="bg-card rounded-2xl border border-border p-5">
+    <div className="bg-card rounded-2xl border border-border p-4 min-[360px]:p-5">
       <div className="flex items-center justify-between mb-3">
         <span className="text-[11px] text-muted-foreground uppercase tracking-wider">
           Cualquier monto
         </span>
         <button
           onClick={() => setDirection(direction === "toBs" ? "fromBs" : "toBs")}
-          className="p-1.5 rounded-lg text-muted-foreground hover:text-primary transition-colors"
+          className="p-2.5 rounded-lg text-muted-foreground hover:text-primary transition-colors"
           aria-label="Invertir conversión"
         >
           <ArrowLeftRight className="w-4 h-4" />
@@ -112,7 +112,7 @@ export default function MontoCalculator() {
       <div className="grid grid-cols-2 gap-2 mb-3">
         <button
           onClick={() => setDirection("toBs")}
-          className={`py-2.5 rounded-xl font-medium text-[11px] transition-colors ${
+          className={`flex items-center justify-center min-h-[44px] rounded-xl font-medium text-[11px] transition-colors ${
             direction === "toBs"
               ? "bg-secondary text-foreground border border-border"
               : "bg-card text-muted-foreground border border-border"
@@ -122,7 +122,7 @@ export default function MontoCalculator() {
         </button>
         <button
           onClick={() => setDirection("fromBs")}
-          className={`py-2.5 rounded-xl font-medium text-[11px] transition-colors ${
+          className={`flex items-center justify-center min-h-[44px] rounded-xl font-medium text-[11px] transition-colors ${
             direction === "fromBs"
               ? "bg-secondary text-foreground border border-border"
               : "bg-card text-muted-foreground border border-border"
@@ -137,7 +137,7 @@ export default function MontoCalculator() {
           <button
             key={c.id}
             onClick={() => setCurrency(c.id)}
-            className={`py-2 rounded-xl font-medium text-[11px] transition-colors ${
+            className={`flex items-center justify-center min-h-[44px] rounded-xl font-medium text-[11px] transition-colors ${
               currency === c.id
                 ? "bg-card text-foreground border border-primary"
                 : "bg-card text-muted-foreground border border-border"
@@ -151,7 +151,7 @@ export default function MontoCalculator() {
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm text-muted-foreground">Monto</span>
-          <div className="relative w-40">
+          <div className="relative w-[9.5rem] max-w-full">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground">
               {amountSymbol}
             </span>
@@ -170,7 +170,7 @@ export default function MontoCalculator() {
 
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm text-muted-foreground">Tasa</span>
-          <div className="relative w-40">
+          <div className="relative w-[9.5rem] max-w-full">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground">
               Bs.
             </span>
@@ -188,7 +188,7 @@ export default function MontoCalculator() {
         <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
           <span className="text-sm text-muted-foreground">Total</span>
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-2xl font-extrabold tabular-nums text-figure truncate">
+            <span className="text-[length:clamp(20px,6vw,24px)] font-extrabold tabular-nums text-figure truncate">
               {resultDisplay || "—"}
             </span>
             <button
@@ -215,7 +215,7 @@ export default function MontoCalculator() {
       <div className="grid grid-cols-2 gap-2 mt-2">
         <ShareWhatsAppButton
           text={shareText}
-          className="py-2 bg-secondary text-foreground border border-border hover:bg-secondary/80"
+          className="min-h-[44px] bg-secondary text-foreground border border-border hover:bg-secondary/80"
         />
         <SharePdfButton
           disabled={!pdfQuote}

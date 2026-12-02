@@ -5,7 +5,7 @@ import TasasTab from "@/components/tasas/TasasTab";
 import CalculadoraTab from "@/components/tasas/CalculadoraTab";
 import HistorialTab from "@/components/tasas/HistorialTab";
 import NerenereTab from "@/components/tasas/NerenereTab";
-import { todayLabel } from "@/components/tasas/format";
+import { todayLabel, todayLabelShort } from "@/components/tasas/format";
 import Footer from "@/components/tasas/Footer";
 import InstallPrompt from "@/components/tasas/InstallPrompt";
 
@@ -51,11 +51,16 @@ export default function Home() {
   }, [loadRates]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-body pb-16">
-      <div className="max-w-md mx-auto px-4 py-3">
-        <header className="mb-3 flex items-center justify-between gap-2 leading-none">
-          <h1 className="font-heading text-[17px] tracking-wide text-heading shrink-0">¿A cómo está?</h1>
-          <p className="font-heading text-[17px] text-muted-foreground truncate">{todayLabel()}</p>
+    <div className="app-viewport bg-background text-foreground font-body pb-[calc(5rem_+_env(safe-area-inset-bottom))]">
+      <div className="max-w-md mx-auto px-4 pt-[calc(0.75rem_+_env(safe-area-inset-top))] pb-3">
+        <header className="mb-3 flex items-baseline justify-between gap-2 leading-none">
+          <h1 className="font-heading text-[15px] min-[360px]:text-[16px] min-[390px]:text-[17px] tracking-wide text-heading shrink-0">
+            ¿A cómo está?
+          </h1>
+          <p className="font-heading text-[15px] min-[360px]:text-[16px] min-[390px]:text-[17px] text-muted-foreground text-right whitespace-nowrap truncate">
+            <span className="min-[420px]:hidden">{todayLabelShort()}</span>
+            <span className="hidden min-[420px]:inline">{todayLabel()}</span>
+          </p>
         </header>
 
         {tab === "tasas" && (

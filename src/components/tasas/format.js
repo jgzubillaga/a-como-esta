@@ -91,6 +91,14 @@ export function todayLabel() {
     .replace(/^\w/, (c) => c.toUpperCase());
 }
 
+export function todayLabelShort() {
+  return new Date().toLocaleDateString("es-VE", {
+    day: "numeric",
+    month: "long",
+    timeZone: "America/Caracas",
+  });
+}
+
 export function parseAmount(str) {
   const s = String(str).trim();
   if (!s) return 0;

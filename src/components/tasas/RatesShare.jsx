@@ -72,7 +72,7 @@ export default function RatesShare({ data }) {
     <div className="grid grid-cols-2 gap-2 pt-0.5">
       <ShareWhatsAppButton
         text={text}
-        className="py-2.5 bg-secondary text-foreground border border-border hover:bg-secondary/80"
+        className="min-h-[44px] bg-secondary text-foreground border border-border hover:bg-secondary/80"
       />
       <SharePdfButton onSend={() => sendRatesPdf(withStamp({ rows, note }))} />
     </div>

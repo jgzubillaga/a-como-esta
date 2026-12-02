@@ -21,9 +21,13 @@ export default function RateRow({
   muted,
 }) {
   return (
-    <div className={`flex items-center gap-3 px-4 py-3 ${muted ? "bg-muted/50" : ""}`}>
+    <div
+      className={`flex items-center gap-2.5 min-[360px]:gap-3 px-3.5 min-[360px]:px-4 py-3 ${
+        muted ? "bg-muted/50" : ""
+      }`}
+    >
       <span
-        className={`w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 text-[15px] font-semibold ${TONES[tone]}`}
+        className={`w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 text-[15px] font-semibold ${TONES[tone]}`}
       >
         {icon || symbol}
       </span>
@@ -42,7 +46,7 @@ export default function RateRow({
       </div>
 
       {value != null ? (
-        <div className="text-right shrink-0 leading-tight">
+        <div className="text-right shrink-0 leading-tight whitespace-nowrap">
           <span className="text-[11px] font-medium text-muted-foreground mr-0.5">Bs</span>
           <span className="text-[19px] font-bold tabular-nums text-figure">
             {fmtRate(value)}

@@ -107,9 +107,14 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     @apply bg-background text-foreground font-body;
     font-variant-numeric: tabular-nums;
+    overflow-x: hidden;
   }
 
   button,
@@ -118,5 +123,19 @@
   select {
     font-family: inherit;
     font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+
+@layer utilities {
+  /* Altura real del viewport: evita el salto de 100vh con las barras móviles. */
+  .app-viewport {
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 }

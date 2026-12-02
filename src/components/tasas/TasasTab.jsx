@@ -29,7 +29,7 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
           label="USD BCV"
           sub={`Tasa del ${fmtFecha(usd?.vigenteFecha)}`}
           value={usd?.vigente}
-          icon={<RateLogo type="bcv" className="h-9 w-9" />}
+          icon={<RateLogo type="bcv" className="h-full w-full" />}
           tone="plain"
           desdeCache={!!usd?.bcvDesdeCache}
           stale={!!usd?.bcvStale && !usd?.bcvDesdeCache}
@@ -38,7 +38,7 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
           label="EUR BCV"
           sub={`Tasa del ${fmtFecha(eur?.vigenteFecha)}`}
           value={eur?.vigente}
-          icon={<RateLogo type="bcv" className="h-9 w-9" />}
+          icon={<RateLogo type="bcv" className="h-full w-full" />}
           tone="plain"
           desdeCache={!!eur?.bcvDesdeCache}
           stale={!!eur?.bcvStale && !eur?.bcvDesdeCache}
@@ -49,7 +49,7 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
             label="USDT promedio"
             sub={usdtSub}
             value={p2p.median}
-            icon={<RateLogo type="binance" className="h-9 w-9" />}
+            icon={<RateLogo type="binance" className="h-full w-full" />}
             tone="plain"
             desdeCache={!!p2p.desdeCache}
             stale={!!p2p.stale && !p2p.desdeCache}
@@ -111,12 +111,12 @@ export default function TasasTab({ data, loading, error, updatedTime, onRefresh 
         </div>
       )}
 
-      <div className="flex items-center justify-between px-1">
-        <span className="text-[11px] font-bold text-primary">{updatedTime}</span>
+      <div className="flex items-center justify-between gap-2 px-1">
+        <span className="text-[11px] font-bold text-primary leading-tight">{updatedTime}</span>
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-primary transition-colors disabled:opacity-50"
+          className="flex items-center gap-1 min-h-[44px] px-2 -mr-2 rounded-lg text-[11px] font-medium text-muted-foreground hover:text-primary transition-colors disabled:opacity-50 shrink-0"
         >
           <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} />
           Actualizar

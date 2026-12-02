@@ -50,7 +50,7 @@ export default function NerenereTab({ data }) {
       <div className="grid grid-cols-2 gap-2">
         <button
           onClick={() => setMode("hoy")}
-          className={`py-3 rounded-xl font-medium text-sm transition-colors ${
+          className={`flex items-center justify-center min-h-[48px] px-2 rounded-xl font-medium text-[12px] min-[360px]:text-[13px] leading-tight text-center transition-colors ${
             mode === "hoy"
               ? "bg-primary text-primary-foreground"
               : "bg-card text-muted-foreground border border-border"
@@ -60,7 +60,7 @@ export default function NerenereTab({ data }) {
         </button>
         <button
           onClick={() => setMode("manana")}
-          className={`py-3 rounded-xl font-medium text-sm transition-colors ${
+          className={`flex items-center justify-center min-h-[48px] px-2 rounded-xl font-medium text-[12px] min-[360px]:text-[13px] leading-tight text-center transition-colors ${
             mode === "manana"
               ? "bg-primary text-primary-foreground"
               : "bg-card text-muted-foreground border border-border"
@@ -84,7 +84,7 @@ export default function NerenereTab({ data }) {
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0,00"
-            className="w-full bg-card border border-border rounded-xl pl-8 pr-4 py-3 text-xl font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full min-h-[48px] bg-card border border-border rounded-xl pl-10 pr-4 py-3 text-xl font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
       </div>
@@ -126,13 +126,13 @@ export default function NerenereTab({ data }) {
             </div>
           </div>
 
-          <div className="bg-primary text-primary-foreground rounded-2xl p-6">
-            <div className="flex justify-between items-center">
-              <div>
+          <div className="bg-primary text-primary-foreground rounded-2xl p-4 min-[360px]:p-6">
+            <div className="flex justify-between items-center gap-3">
+              <div className="min-w-0">
                 <div className="text-[11px] uppercase tracking-wider opacity-80 mb-1">
                   Total a pagar
                 </div>
-                <div className="text-3xl font-extrabold tabular-nums">
+                <div className="text-[length:clamp(22px,7vw,30px)] font-extrabold tabular-nums whitespace-nowrap">
                   {totalDisplay || "—"}
                 </div>
               </div>
@@ -153,7 +153,7 @@ export default function NerenereTab({ data }) {
           <div className="grid grid-cols-2 gap-2">
             <ShareWhatsAppButton
               text={shareText}
-              className="py-2.5 bg-card text-foreground border border-border hover:bg-secondary"
+              className="min-h-[44px] bg-card text-foreground border border-border hover:bg-secondary"
             />
             <SharePdfButton
               disabled={!pdfQuote}

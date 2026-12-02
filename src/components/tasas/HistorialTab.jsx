@@ -70,7 +70,7 @@ export default function HistorialTab() {
           <button
             key={p.label}
             onClick={() => { setDays(p.days); setCustomStart(""); setCustomEnd(""); }}
-            className={`py-2 rounded-xl font-medium text-[11px] transition-colors ${
+            className={`flex items-center justify-center min-h-[44px] rounded-xl font-medium text-[11px] transition-colors ${
               days === p.days && !customStart
                 ? "bg-primary text-primary-foreground"
                 : "bg-card text-muted-foreground border border-border"
@@ -84,7 +84,7 @@ export default function HistorialTab() {
       <div className="grid grid-cols-2 gap-2">
         <button
           onClick={() => setCurrency("usd")}
-          className={`py-2.5 rounded-xl font-medium text-xs transition-colors ${
+          className={`flex items-center justify-center min-h-[44px] rounded-xl font-medium text-xs transition-colors ${
             currency === "usd"
               ? "bg-secondary text-foreground border border-border"
               : "bg-card text-muted-foreground border border-border"
@@ -94,7 +94,7 @@ export default function HistorialTab() {
         </button>
         <button
           onClick={() => setCurrency("eur")}
-          className={`py-2.5 rounded-xl font-medium text-xs transition-colors ${
+          className={`flex items-center justify-center min-h-[44px] rounded-xl font-medium text-xs transition-colors ${
             currency === "eur"
               ? "bg-secondary text-foreground border border-border"
               : "bg-card text-muted-foreground border border-border"
@@ -109,21 +109,21 @@ export default function HistorialTab() {
           type="date"
           value={customStart}
           onChange={(e) => setCustomStart(e.target.value)}
-          className="flex-1 bg-card border border-border rounded-lg px-2 py-1.5 text-[11px] text-foreground"
+          className="flex-1 min-w-0 bg-card border border-border rounded-lg px-2 py-2.5 text-base text-foreground"
         />
         <span className="text-[10px] text-muted-foreground">→</span>
         <input
           type="date"
           value={customEnd}
           onChange={(e) => setCustomEnd(e.target.value)}
-          className="flex-1 bg-card border border-border rounded-lg px-2 py-1.5 text-[11px] text-foreground"
+          className="flex-1 min-w-0 bg-card border border-border rounded-lg px-2 py-2.5 text-base text-foreground"
         />
       </div>
 
       <div className="grid grid-cols-2 gap-2">
         <button
           onClick={() => setView("chart")}
-          className={`py-2 rounded-xl font-medium text-xs transition-colors ${
+          className={`flex items-center justify-center min-h-[44px] rounded-xl font-medium text-xs transition-colors ${
             view === "chart"
               ? "bg-secondary text-foreground border border-border"
               : "bg-card text-muted-foreground border border-border"
@@ -133,7 +133,7 @@ export default function HistorialTab() {
         </button>
         <button
           onClick={() => setView("monthly")}
-          className={`py-2 rounded-xl font-medium text-xs transition-colors ${
+          className={`flex items-center justify-center min-h-[44px] rounded-xl font-medium text-xs transition-colors ${
             view === "monthly"
               ? "bg-secondary text-foreground border border-border"
               : "bg-card text-muted-foreground border border-border"

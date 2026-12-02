@@ -53,7 +53,7 @@ export default function InstallPrompt() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))]"
       onClick={close}
     >
       <div
@@ -70,7 +70,7 @@ export default function InstallPrompt() {
           <button
             onClick={close}
             aria-label="Cerrar"
-            className="text-muted-foreground hover:text-foreground"
+            className="p-3 -m-2 rounded-lg text-muted-foreground hover:text-foreground"
           >
             <X className="w-4 h-4" />
           </button>

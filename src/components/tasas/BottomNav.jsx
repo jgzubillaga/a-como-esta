@@ -20,7 +20,8 @@ export default function BottomNav({ tab, setTab }) {
             <button
               key={id}
               onClick={() => setTab(id)}
-              className="flex flex-col items-center gap-1 flex-1"
+              aria-current={active ? "page" : undefined}
+              className="flex flex-col items-center justify-center gap-1 flex-1 min-h-[56px] py-1"
             >
               {accent ? (
                 <div className={`w-8 h-8 rounded-full bg-primary flex items-center justify-center ${active ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`}>
@@ -32,7 +33,7 @@ export default function BottomNav({ tab, setTab }) {
                 />
               )}
               <span
-                className={`font-heading text-[10px] uppercase tracking-wide ${
+                className={`font-heading text-[9px] min-[360px]:text-[10px] uppercase tracking-wide whitespace-nowrap ${
                   active ? "text-primary" : "text-muted-foreground"
                 }`}
               >

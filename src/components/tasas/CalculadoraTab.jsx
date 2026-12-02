@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowLeftRight, Copy, Check } from "lucide-react";
 import { fmtBs, fmtNum, fmtRate, fmtTime, parseFormattedAmount } from "./format";
 import { useAmountInput } from "./useAmountInput";
@@ -16,6 +16,14 @@ export default function CalculadoraTab({ data }) {
   const [direction, setDirection] = useState("toBs");
   const { copied, copy } = useCopy();
   const amountInput = useAmountInput(setAmount);
+  const cardRef = useRef(null);
+
+  // Con el teclado numérico abierto, centra la tarjeta para que el resultado siga a la vista.
+  const keepCardVisible = () => {
+    setTimeout(() => {
+      cardRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 300);
+  };
 
   const rates = data?.[moneda];
   const amt = parseFormattedAmount(amount);
@@ -77,7 +85,7 @@ export default function CalculadoraTab({ data }) {
   const unitOut = direction === "toBs" ? "Bs." : moneda === "usd" ? "USD" : "EUR";
 
   const pillClass = (active) =>
-    `px-3 py-1.5 rounded-full text-[11px] font-medium transition-colors ${
+    `inline-flex items-center justify-center min-h-[40px] px-3.5 rounded-full text-[11px] font-medium transition-colors ${
       active
         ? "bg-primary text-primary-foreground"
         : "bg-muted text-muted-foreground border border-border hover:text-foreground"
@@ -108,7 +116,7 @@ export default function CalculadoraTab({ data }) {
         </button>
       </div>
 
-      <div className="rounded-2xl bg-card border border-border overflow-hidden">
+      <div ref={cardRef} className="rounded-2xl bg-card border border-border overflow-hidden">
         <div className="px-4 pt-3.5 pb-3">
           <div className="flex items-baseline justify-between">
             <span className="font-heading text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
@@ -127,6 +135,8 @@ export default function CalculadoraTab({ data }) {
               autoComplete="off"
               value={amount}
               onChange={amountInput.onChange}
+              onFocus={keepCardVisible}
+              enterKeyHint="done"
               placeholder="0,00"
               className="w-full min-w-0 bg-transparent text-[30px] font-bold tabular-nums text-figure placeholder:text-muted-foreground/40 focus:outline-none"
             />
@@ -154,7 +164,7 @@ export default function CalculadoraTab({ data }) {
           <button
             onClick={() => setDirection(direction === "toBs" ? "fromBs" : "toBs")}
             aria-label="Invertir conversión"
-            className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-md active:scale-95 transition-transform"
+            className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-md active:scale-95 transition-transform"
           >
             <ArrowLeftRight className="w-4 h-4 rotate-90" />
           </button>
@@ -168,14 +178,14 @@ export default function CalculadoraTab({ data }) {
             <span className="text-[11px] font-semibold text-muted-foreground">{unitOut}</span>
           </div>
           <div className="flex items-center justify-between gap-2 mt-1">
-            <div className="text-[30px] font-bold tabular-nums text-primary leading-tight truncate">
+            <div className="text-[length:clamp(24px,7.5vw,30px)] font-bold tabular-nums text-primary leading-tight truncate">
               {resultDisplay || <span className="text-muted-foreground/40">—</span>}
             </div>
             <button
               onClick={() => resultDisplay && copy(resultDisplay)}
               disabled={!resultDisplay}
               aria-label="Copiar resultado"
-              className="p-2 rounded-full text-muted-foreground hover:text-primary transition-colors disabled:opacity-30 shrink-0"
+              className="p-2.5 rounded-full text-muted-foreground hover:text-primary transition-colors disabled:opacity-30 shrink-0"
             >
               {copied === resultDisplay ? (
                 <Check className="w-4 h-4 text-primary" />
@@ -209,7 +219,7 @@ export default function CalculadoraTab({ data }) {
         <div className="grid grid-cols-2 gap-2">
           <ShareWhatsAppButton
             text={shareText}
-            className="py-2.5 bg-secondary text-foreground hover:bg-secondary/80"
+            className="min-h-[44px] bg-secondary text-foreground hover:bg-secondary/80"
           />
           <SharePdfButton onSend={() => sendQuotePdf(withStamp(pdfQuote))} />
         </div>

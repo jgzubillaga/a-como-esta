@@ -29,7 +29,7 @@ export default function SharePdfButton({
       <button
         onClick={handleSend}
         disabled={busy || disabled}
-        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-60"
+        className="w-full flex items-center justify-center gap-2 min-h-[44px] py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-60"
       >
         {busy ? (
           <Loader2 className="w-4 h-4 animate-spin" />

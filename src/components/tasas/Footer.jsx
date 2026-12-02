@@ -31,7 +31,7 @@ export default function Footer() {
           />
         </div>
 
-        <p className="px-6 text-center text-[10px] italic leading-snug text-muted-foreground">
+        <p className="px-4 text-center text-[11px] italic leading-relaxed text-muted-foreground">
           {message.text}
           {message.source && (
             <span className="not-italic opacity-70"> — {message.source}</span>

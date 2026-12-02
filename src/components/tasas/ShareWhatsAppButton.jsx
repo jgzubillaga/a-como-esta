@@ -8,7 +8,7 @@ export default function ShareWhatsAppButton({ text, label = "WhatsApp", classNam
       target="_blank"
       rel="noreferrer"
       aria-disabled={!text}
-      className={`flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium transition-colors ${
+      className={`flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-lg text-xs font-medium transition-colors ${
         text ? "" : "pointer-events-none opacity-40"
       } ${className}`}
     >
