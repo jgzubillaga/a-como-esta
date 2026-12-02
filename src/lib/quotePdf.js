@@ -1,8 +1,9 @@
 import { jsPDF } from "jspdf";
-import baumansTtf from "@/assets/fonts/Baumans-Regular.ttf";
+import pjsRegularTtf from "@/assets/fonts/PlusJakartaSans-Regular.ttf";
+import pjsBoldTtf from "@/assets/fonts/PlusJakartaSans-Bold.ttf";
 import { dailyMessage } from "@/lib/dailyMessage";
 
-const PDF_FONT = "Baumans";
+const PDF_FONT = "PlusJakartaSans";
 const W = 210;
 const M = 18;
 const inner = W - M * 2;
@@ -69,13 +70,18 @@ function toBase64(buffer) {
 
 let fontsPromise = null;
 
+async function fetchFontBase64(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("No se pudo cargar la fuente del PDF");
+  return toBase64(await res.arrayBuffer());
+}
+
 function loadPdfFonts() {
   if (!fontsPromise) {
-    fontsPromise = (async () => {
-      const res = await fetch(baumansTtf);
-      if (!res.ok) throw new Error("No se pudo cargar la fuente del PDF");
-      return toBase64(await res.arrayBuffer());
-    })();
+    fontsPromise = Promise.all([
+      fetchFontBase64(pjsRegularTtf),
+      fetchFontBase64(pjsBoldTtf),
+    ]).then(([regular, bold]) => ({ regular, bold }));
   }
   return fontsPromise;
 }
@@ -89,15 +95,14 @@ async function prepareDoc(title) {
     document.fonts?.ready,
   ]);
 
-  const baumansBase64 = fonts;
-
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   doc.setProperties({ title });
 
-  // Baumans tiene un solo peso: se registra para normal y negrita.
-  doc.addFileToVFS("Baumans-Regular.ttf", baumansBase64);
-  doc.addFont("Baumans-Regular.ttf", PDF_FONT, "normal");
-  doc.addFont("Baumans-Regular.ttf", PDF_FONT, "bold");
+  // Plus Jakarta Sans se incrusta con sus pesos reales: regular y bold.
+  doc.addFileToVFS("PlusJakartaSans-Regular.ttf", fonts.regular);
+  doc.addFont("PlusJakartaSans-Regular.ttf", PDF_FONT, "normal");
+  doc.addFileToVFS("PlusJakartaSans-Bold.ttf", fonts.bold);
+  doc.addFont("PlusJakartaSans-Bold.ttf", PDF_FONT, "bold");
   doc.setFont(PDF_FONT, "normal");
 
   return { doc, appLogo, caroraLogo, jgzLogo };
