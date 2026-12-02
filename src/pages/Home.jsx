@@ -52,10 +52,10 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background text-foreground font-body pb-16">
-      <div className="max-w-md mx-auto px-4 py-2.5">
-        <header className="mb-2 leading-none">
-          <h1 className="text-xl font-bold tracking-tight text-heading">¿A cómo está?</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">{todayLabel()}</p>
+      <div className="max-w-md mx-auto px-4 py-3">
+        <header className="mb-3 leading-none">
+          <h1 className="text-[22px] font-bold tracking-tight text-heading">¿A cómo está?</h1>
+          <p className="text-xs text-muted-foreground mt-1">{todayLabel()}</p>
         </header>
 
         {tab === "tasas" && (
