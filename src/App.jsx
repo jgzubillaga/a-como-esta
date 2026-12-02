@@ -8,6 +8,8 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 // Add page imports here
 import Home from '@/pages/Home';
+import AcercaDe from '@/pages/AcercaDe';
+import Contacto from '@/pages/Contacto';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -37,6 +39,8 @@ const AuthenticatedApp = () => {
     <Routes>
       {/* Add your page Route elements here */}
       <Route path="/" element={<Home />} />
+      <Route path="/acerca-de" element={<AcercaDe />} />
+      <Route path="/contacto" element={<Contacto />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

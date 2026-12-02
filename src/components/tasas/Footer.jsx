@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Image } from "@/components/ui/image";
 import InstallButton from "./InstallButton";
 import { dailyMessage } from "@/lib/dailyMessage";
@@ -37,6 +38,22 @@ export default function Footer() {
             <span className="not-italic opacity-70"> — {message.source}</span>
           )}
         </p>
+
+        <nav className="flex items-center gap-1 pb-1">
+          <Link
+            to="/acerca-de"
+            className="inline-flex items-center min-h-[44px] px-2 text-[12px] font-medium text-muted-foreground hover:text-primary transition-colors"
+          >
+            Acerca de
+          </Link>
+          <span className="text-muted-foreground/40 text-[12px]">·</span>
+          <Link
+            to="/contacto"
+            className="inline-flex items-center min-h-[44px] px-2 text-[12px] font-medium text-muted-foreground hover:text-primary transition-colors"
+          >
+            Contacto
+          </Link>
+        </nav>
       </div>
     </footer>
   );
