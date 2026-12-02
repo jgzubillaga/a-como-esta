@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, Copy, Check } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 import { fmtBs, fmtNum, fmtRate, fmtTime, parseFormattedAmount } from "./format";
 import { useAmountInput } from "./useAmountInput";
 import { useCopy } from "./useCopy";
@@ -58,6 +59,18 @@ export default function CalculadoraTab({ data }) {
       ? fmtBs(result)
       : `${symbol} ${fmtNum(result)}`
     : null;
+
+  // KPI de marketing: una conversión mostrada cuenta como un uso de la calculadora.
+  const usageTracked = useRef(false);
+  useEffect(() => {
+    if (!resultDisplay) {
+      usageTracked.current = false;
+      return;
+    }
+    if (usageTracked.current) return;
+    usageTracked.current = true;
+    base44.analytics.track({ eventName: "calculator_used" });
+  }, [resultDisplay]);
 
   const formula = rateValue && amt > 0
     ? direction === "toBs"
