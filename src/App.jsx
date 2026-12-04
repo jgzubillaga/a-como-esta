@@ -1,15 +1,15 @@
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 // Add page imports here
 import Home from '@/pages/Home';
-import AcercaDe from '@/pages/AcercaDe';
-import Contacto from '@/pages/Contacto';
+import About from '@/pages/About';
+import Contact from '@/pages/Contact';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -39,10 +39,10 @@ const AuthenticatedApp = () => {
     <Routes>
       {/* Add your page Route elements here */}
       <Route path="/" element={<Home />} />
-      <Route path="/about" element={<AcercaDe />} />
-      <Route path="/contact" element={<Contacto />} />
-      <Route path="/acerca-de" element={<AcercaDe />} />
-      <Route path="/contacto" element={<Contacto />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="/acerca-de" element={<Navigate to="/about" replace />} />
+      <Route path="/contacto" element={<Navigate to="/contact" replace />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

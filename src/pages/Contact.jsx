@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 const fieldClass =
   "w-full min-h-[48px] rounded-xl bg-card border border-border px-3.5 py-3 text-[16px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary";
 
-export default function Contacto() {
+export default function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -45,7 +45,8 @@ export default function Contacto() {
           </h1>
           <p className="text-[13px] leading-relaxed text-muted-foreground">
             Escríbenos si detectas una tasa desactualizada, un error de cálculo o
-            quieres sugerir una función nueva. Leemos todos los mensajes.
+            quieres sugerir una función nueva. Leemos todos los mensajes y
+            respondemos al correo que dejes en el formulario.
           </p>
         </header>
 

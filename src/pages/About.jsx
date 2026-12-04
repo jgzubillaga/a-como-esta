@@ -14,7 +14,7 @@ function Section({ title, children }) {
   );
 }
 
-export default function AcercaDe() {
+export default function About() {
   return (
     <PageShell title="Acerca de">
       <article className="space-y-5">
@@ -37,7 +37,7 @@ export default function AcercaDe() {
             mercado, convierte montos en ambas direcciones con una calculadora,
             permite revisar la evolución con gráficos y promedios históricos, y
             estima el Ñereñere a partir del promedio entre el BCV del dólar y el
-            del euro.
+            del euro. Todo se puede compartir por WhatsApp o como PDF.
           </p>
         </Section>
 
@@ -48,7 +48,7 @@ export default function AcercaDe() {
             independientes que facturan en dólares, familias que envían o reciben
             remesas y contadores que necesitan una referencia ordenada. No hace
             falta crear una cuenta para consultar: la información está disponible
-            al abrir la aplicación.
+            al abrir la aplicación, y no hay publicidad ni registro obligatorio.
           </p>
         </Section>
 
@@ -58,7 +58,8 @@ export default function AcercaDe() {
             desarrollador venezolano, sin publicidad ni fines comerciales. Nació de
             la necesidad cotidiana de tener las tasas a mano sin abrir cinco sitios
             distintos, y se actualiza a medida que cambian las fuentes y las
-            necesidades de quienes lo usan.
+            necesidades de quienes lo usan. Puedes encontrarlo en
+            acomoestapp.com y escribir directamente desde la página de contacto.
           </p>
         </Section>
 
