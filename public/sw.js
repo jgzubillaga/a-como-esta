@@ -5,7 +5,12 @@
 // Se deja este archivo solo para que los dispositivos que aún lo tengan
 // instalado se libren de él en cuanto se actualice.
 
-self.addEventListener("install", () => self.skipWaiting());
+// No hay ningún listener de "fetch" aquí: sin respondWith no existe forma de
+// que este archivo produzca ese error. La red la maneja el navegador.
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(self.skipWaiting());
+});
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -16,7 +21,18 @@ self.addEventListener("activate", (event) => {
       } catch (e) {
         // sin cachés que borrar
       }
-      await self.registration.unregister();
+      try {
+        // Toma el control de las pestañas ya abiertas, para que la siguiente
+        // carga no vuelva a pasar por ningún service worker.
+        await self.clients.claim();
+      } catch (e) {
+        // sin pestañas que reclamar
+      }
+      try {
+        await self.registration.unregister();
+      } catch (e) {
+        // ya estaba dado de baja
+      }
     })()
   );
 });
