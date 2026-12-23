@@ -39,8 +39,10 @@ export default function CalculadoraTab({ data }) {
       ? rates?.vigente
       : rateSource === "bcv_proxima"
       ? rates?.proxima
+      : rateSource === "paralelo"
+      ? rates?.paralelo
       : rateSource === "p2p"
-      ? rates?.p2p?.median ?? rates?.paralelo
+      ? rates?.p2p?.median
       : customRateValue;
 
   const rateLabel =
@@ -48,16 +50,29 @@ export default function CalculadoraTab({ data }) {
       ? "BCV vigente"
       : rateSource === "bcv_proxima"
       ? "BCV próximo"
+      : rateSource === "paralelo"
+      ? "Paralelo"
       : rateSource === "p2p"
-      ? rates?.p2p
-        ? "Binance"
-        : "Paralelo"
+      ? "Binance"
       : "Tasa propia";
 
   const updatedAt =
-    rateSource === "p2p"
-      ? rates?.p2p?.actualizado ?? rates?.paraleloDetalle?.actualizado
+    rateSource === "paralelo"
+      ? rates?.paraleloDetalle?.actualizado
+      : rateSource === "p2p"
+      ? rates?.p2p?.actualizado
       : rates?.bcvConsultado ?? rates?.bcvActualizado;
+
+  // Si la tasa elegida no existe para la moneda activa, se vuelve a la BCV.
+  useEffect(() => {
+    const disponible =
+      rateSource === "bcv" ||
+      rateSource === "propia" ||
+      (rateSource === "bcv_proxima" && !!rates?.proxima) ||
+      (rateSource === "paralelo" && !!rates?.paralelo) ||
+      (rateSource === "p2p" && !!rates?.p2p?.median);
+    if (!disponible) setRateSource("bcv");
+  }, [rateSource, rates]);
 
   const result =
     rateValue && amt > 0 ? (direction === "toBs" ? amt * rateValue : amt / rateValue) : null;
@@ -107,7 +122,7 @@ export default function CalculadoraTab({ data }) {
   const unitOut = direction === "toBs" ? "Bs." : moneda === "usd" ? "USD" : "EUR";
 
   const pillClass = (active) =>
-    `inline-flex items-center justify-center min-h-[40px] px-1 rounded-full text-[10.5px] font-medium whitespace-nowrap transition-colors ${
+    `inline-flex items-center justify-center min-h-[40px] px-2 rounded-full text-[10.5px] font-medium whitespace-nowrap transition-colors ${
       active
         ? "bg-primary text-primary-foreground"
         : "bg-muted text-muted-foreground border border-border hover:text-foreground"
@@ -183,7 +198,7 @@ export default function CalculadoraTab({ data }) {
                 />
               </div>
 
-              <div className="grid grid-cols-4 gap-1 mt-2.5">
+              <div className="flex flex-wrap gap-1.5 mt-2.5">
                 <button onClick={() => setRateSource("bcv")} className={pillClass(rateSource === "bcv")}>
                   BCV
                 </button>
@@ -194,8 +209,19 @@ export default function CalculadoraTab({ data }) {
                 >
                   BCV próx.
                 </button>
-                <button onClick={() => setRateSource("p2p")} className={pillClass(rateSource === "p2p")}>
-                  {rates?.p2p ? "USDT" : "Paralelo"}
+                <button
+                  onClick={() => setRateSource("paralelo")}
+                  disabled={!rates?.paralelo}
+                  className={`${pillClass(rateSource === "paralelo")} disabled:opacity-40`}
+                >
+                  Paralelo
+                </button>
+                <button
+                  onClick={() => setRateSource("p2p")}
+                  disabled={!rates?.p2p?.median}
+                  className={`${pillClass(rateSource === "p2p")} disabled:opacity-40`}
+                >
+                  USDT
                 </button>
                 <button
                   onClick={() => setRateSource("propia")}
